@@ -11,10 +11,11 @@ version = 0.1
 requirements = python3,kivy
 
 orientation = portrait
+fullscreen = 0
 
 android.api = 33
 android.minapi = 21
 android.ndk = 25b
-android.sdk = 24
-android.buildtools = 30.0.3
+android.build_tools_version = 35.0.0
+android.skip_update = True
 android.use_aapt2 = True

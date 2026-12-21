@@ -18,7 +18,7 @@ jobs:
         with:
           python-version: '3.10'
 
-      - name: Install Buildozer dependencies (Ubuntu 26.04)
+      - name: Install Buildozer dependencies
         run: |
           sudo apt update
           sudo apt install -y git zip unzip openjdk-17-jdk python3-pip \
@@ -27,6 +27,13 @@ jobs:
             libssl-dev automake autopoint gettext
           pip install --upgrade pip
           pip install buildozer cython==0.29.33
+
+      - name: Pre-install Android SDK build-tools and accept licenses
+        run: |
+          export ANDROID_SDK_ROOT=$ANDROID_HOME
+          mkdir -p $ANDROID_SDK_ROOT/licenses
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses 2>/dev/null || true
+          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "build-tools;35.0.0" "platform-tools" "platforms;android-33" 2>/dev/null || true
 
       - name: Build APK
         run: buildozer android debug

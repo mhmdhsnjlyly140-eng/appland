@@ -51,21 +51,19 @@ class Player extends SpriteAnimationComponent with HasGameRef {
   }
 
   Future<SpriteAnimation?> _tryLoadIdle() async {
-    const path = 'assets/images/player_idle.png';
     try {
-      final image = await gameRef.images.load(path);
+      final image = await gameRef.images.load('player_idle.png');
       final sprite = Sprite(image);
       return SpriteAnimation.spriteList([sprite], stepTime: 1.0);
     } catch (e) {
-      _errors.add('IDLE [$path]: $e');
+      _errors.add('idle: $e');
       return null;
     }
   }
 
   Future<SpriteSheet?> _tryLoadSheet(String path, {required int cols}) async {
-    final fullPath = 'assets/images/$path';
     try {
-      final image = await gameRef.images.load(fullPath);
+      final image = await gameRef.images.load(path);
       return SpriteSheet(
         image: image,
         srcSize: Vector2(image.width / cols, image.height / 4),

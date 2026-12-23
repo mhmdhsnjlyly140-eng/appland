@@ -1,6 +1,7 @@
 import 'package:flame/components.dart';
 import 'package:flame/game.dart';
 import 'package:flame/sprite.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 enum PlayerState { idle, walk, punch, kick, hurt, dead, jump }
@@ -31,6 +32,11 @@ class Player extends SpriteAnimationComponent with HasGameRef {
 
   Player() : super(size: Vector2(120, 150), anchor: Anchor.center);
 
+  String get _assetPrefix {
+    if (kIsWeb) return 'assets/assets/images/';
+    return 'assets/images/';
+  }
+
   @override
   Future<void> onLoad() async {
     idleAnim = await _tryLoadIdle();
@@ -50,7 +56,7 @@ class Player extends SpriteAnimationComponent with HasGameRef {
 
   Future<SpriteAnimation?> _tryLoadIdle() async {
     try {
-      final image = await gameRef.images.load('assets/images/player_idle.png');
+      final image = await gameRef.images.load('${_assetPrefix}player_idle.png');
       final sprite = Sprite(image);
       return SpriteAnimation.spriteList([sprite], stepTime: 1.0);
     } catch (e) {
@@ -61,7 +67,7 @@ class Player extends SpriteAnimationComponent with HasGameRef {
 
   Future<SpriteSheet?> _tryLoadSheet(String path, {required int cols}) async {
     try {
-      final image = await gameRef.images.load('assets/images/$path');
+      final image = await gameRef.images.load('$_assetPrefix$path');
       return SpriteSheet(
         image: image,
         srcSize: Vector2(image.width / cols, image.height / 4),
@@ -187,7 +193,6 @@ class Player extends SpriteAnimationComponent with HasGameRef {
     super.render(canvas);
     canvas.restore();
 
-    // اگه انیمیشن لود نشده، مربع سبز بکش تا بازیکن پیدا باشه
     if (animation == null) {
       canvas.drawRect(
         Rect.fromLTWH(0, 0, size.x, size.y),
@@ -195,7 +200,6 @@ class Player extends SpriteAnimationComponent with HasGameRef {
       );
     }
 
-    // نوار جان
     final w = size.x;
     const barHeight = 6.0;
     const barTop = -20.0;

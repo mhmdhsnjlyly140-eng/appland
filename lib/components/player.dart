@@ -1,14 +1,14 @@
 import 'package:flame/components.dart';
 import 'package:flame/game.dart';
-import 'package:flame/sprite.dart';
 import 'package:flutter/material.dart';
+import 'dart:ui' as ui;
 
 class Player extends PositionComponent with HasGameRef {
   Vector2 moveDirection = Vector2.zero();
   double speed = 200;
 
-  Sprite? _idleSprite;
-  SpriteSheet? _walkSheet;
+  ui.Image? _idleImage;
+  ui.Image? _walkImage;
 
   int _row = 0;
   int _frame = 0;
@@ -22,18 +22,13 @@ class Player extends PositionComponent with HasGameRef {
   @override
   Future<void> onLoad() async {
     try {
-      final idleImage = await gameRef.images.load('player_idle.png');
-      _idleSprite = Sprite(idleImage);
+      _idleImage = await gameRef.images.load('player_idle.png');
     } catch (e) {
       debugPrint('IDLE LOAD ERROR: $e');
     }
 
     try {
-      final walkImage = await gameRef.images.load('player_walk_sheet.png');
-      _walkSheet = SpriteSheet(
-        image: walkImage,
-        srcSize: Vector2(walkImage.width / 4, walkImage.height / 4),
-      );
+      _walkImage = await gameRef.images.load('player_walk_sheet.png');
     } catch (e) {
       debugPrint('WALK LOAD ERROR: $e');
     }
@@ -71,13 +66,43 @@ class Player extends PositionComponent with HasGameRef {
 
   @override
   void render(Canvas canvas) {
-    if (_isWalking && _walkSheet != null) {
-      final sprite = _walkSheet!.getSprite(_frame, _row);
-      sprite.render(canvas, size: size);
-    } else if (_idleSprite != null) {
-      _idleSprite!.render(canvas, size: size);
+    if (_isWalking && _walkImage != null) {
+      _drawFrame(canvas, _walkImage!, _frame, _row, 4, 4);
+    } else if (_idleImage != null) {
+      _drawFullImage(canvas, _idleImage!);
     } else {
       canvas.drawRect(size.toRect(), Paint()..color = Colors.green);
     }
+  }
+
+  void _drawFullImage(Canvas canvas, ui.Image image) {
+    final src = Rect.fromLTWH(
+      0,
+      0,
+      image.width.toDouble(),
+      image.height.toDouble(),
+    );
+    final dst = Rect.fromLTWH(0, 0, size.x, size.y);
+    canvas.drawImageRect(image, src, dst, Paint());
+  }
+
+  void _drawFrame(
+    Canvas canvas,
+    ui.Image image,
+    int col,
+    int row,
+    int cols,
+    int rows,
+  ) {
+    final frameW = image.width / cols;
+    final frameH = image.height / rows;
+    final src = Rect.fromLTWH(
+      col * frameW,
+      row * frameH,
+      frameW,
+      frameH,
+    );
+    final dst = Rect.fromLTWH(0, 0, size.x, size.y);
+    canvas.drawImageRect(image, src, dst, Paint());
   }
 }

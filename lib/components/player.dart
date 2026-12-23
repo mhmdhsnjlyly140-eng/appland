@@ -16,39 +16,29 @@ class Player extends PositionComponent with HasGameRef {
   void update(double dt) {
     super.update(dt);
 
-    // حرکت
     position += moveDirection * speed * dt;
 
-    // کول‌داون آسیب
     if (_damageCooldown > 0) {
       _damageCooldown -= dt;
     }
 
-    // اگه حرکت نمی‌کنه، وضعیت رو idle کن
-    if (moveDirection == Vector2.zero() && action != 'idle') {
+    if (moveDirection == Vector2.zero()) {
       action = 'idle';
     }
   }
 
   @override
   void render(Canvas canvas) {
-    // بدنه‌ی بازیکن
     final bodyPaint = Paint()..color = Colors.blue;
     canvas.drawRect(size.toRect(), bodyPaint);
 
-    // نوار جان بالای سر
     final barWidth = size.x;
-    final barHeight = 6.0;
-    final barTop = -16.0;
+    const barHeight = 6.0;
+    const barTop = -16.0;
 
-    // پس‌زمینه‌ی نوار
     final bgPaint = Paint()..color = Colors.black54;
-    canvas.drawRect(
-      Rect.fromLTWH(0, barTop, barWidth, barHeight),
-      bgPaint,
-    );
+    canvas.drawRect(Rect.fromLTWH(0, barTop, barWidth, barHeight), bgPaint);
 
-    // نوار سبز (به نسبت جان)
     final ratio = (health / maxHealth).clamp(0.0, 1.0);
     final hpPaint = Paint()
       ..color = ratio > 0.5
@@ -59,7 +49,6 @@ class Player extends PositionComponent with HasGameRef {
       hpPaint,
     );
 
-    // متن وضعیت (برای تست)
     final tp = TextPainter(
       text: TextSpan(
         text: action,
@@ -81,15 +70,12 @@ class Player extends PositionComponent with HasGameRef {
   }
 
   void _attack({required int dmg}) {
-    // هر چیزی که نزدیک بازیکن باشه و متد hit داشته باشه، آسیب می‌بینه
     for (final c in gameRef.children) {
       if (c is PositionComponent && c != this) {
         if (c.position.distanceTo(position) < 80) {
           try {
             (c as dynamic).hit(dmg);
-          } catch (_) {
-            // اشیایی که hit ندارن نادیده گرفته می‌شن
-          }
+          } catch (_) {}
         }
       }
     }
@@ -102,7 +88,6 @@ class Player extends PositionComponent with HasGameRef {
     if (health < 0) health = 0;
     _damageCooldown = 1.0;
 
-    // اگه مرد، ریست ساده برای تست
     if (health <= 0) {
       health = maxHealth;
       position = Vector2(200, 200);

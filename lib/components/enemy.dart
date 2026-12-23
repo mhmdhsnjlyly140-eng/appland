@@ -16,13 +16,11 @@ class Enemy extends PositionComponent with HasGameRef {
     super.update(dt);
     if (isDead) return;
 
-    // حرکت به سمت بازیکن
-    final dir = (target.position - position);
+    final dir = target.position - position;
     if (dir.length > 5) {
       position += dir.normalized() * speed * dt;
     }
 
-    // اگه به بازیکن رسید
     if (position.distanceTo(target.position) < 40) {
       target.takeDamage(1);
     }

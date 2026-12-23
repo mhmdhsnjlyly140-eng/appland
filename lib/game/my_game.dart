@@ -10,8 +10,16 @@ class MyGame extends FlameGame with HasCollisionDetection {
   @override
   Future<void> onLoad() async {
     player = Player();
-    player.position = Vector2(size.x / 2, size.y / 2);
     add(player);
+  }
+
+  @override
+  void onGameResize(Vector2 size) {
+    super.onGameResize(size);
+    if (!isMounted || player.isMounted == false) return;
+    if (player.position == Vector2.zero()) {
+      player.position = Vector2(size.x / 2, size.y / 2);
+    }
   }
 
   @override

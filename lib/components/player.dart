@@ -15,14 +15,13 @@ class Player extends SpriteAnimationComponent with HasGameRef {
   PlayerState state = PlayerState.idle;
   int facingRow = 0;
 
-  late SpriteAnimation idleAnim;
-
-  late SpriteSheet walkSheet;
-  late SpriteSheet punchSheet;
-  late SpriteSheet kickSheet;
-  late SpriteSheet hurtSheet;
-  late SpriteSheet deathSheet;
-  late SpriteSheet jumpSheet;
+  SpriteAnimation? idleAnim;
+  SpriteSheet? walkSheet;
+  SpriteSheet? punchSheet;
+  SpriteSheet? kickSheet;
+  SpriteSheet? hurtSheet;
+  SpriteSheet? deathSheet;
+  SpriteSheet? jumpSheet;
 
   double _stateTimer = 0;
   double _damageCooldown = 0;
@@ -34,26 +33,43 @@ class Player extends SpriteAnimationComponent with HasGameRef {
 
   @override
   Future<void> onLoad() async {
-    final idleImage = await gameRef.images.load('assets/images/player_idle.png');
-    final idleSprite = Sprite(idleImage);
-    idleAnim = SpriteAnimation.spriteList([idleSprite], stepTime: 1.0);
+    idleAnim = await _tryLoadIdle();
+    walkSheet = await _tryLoadSheet('player_walk_sheet.png', cols: 4);
+    punchSheet = await _tryLoadSheet('player_punch_sheet.png', cols: 3);
+    kickSheet = await _tryLoadSheet('player_kick_sheet.png', cols: 3);
+    hurtSheet = await _tryLoadSheet('player_hurt_sheet.png', cols: 2);
+    deathSheet = await _tryLoadSheet('player_death_sheet.png', cols: 3);
+    jumpSheet = await _tryLoadSheet('player_jump_sheet.png', cols: 3);
 
-    walkSheet = await _loadSheet('player_walk_sheet.png', cols: 4);
-    punchSheet = await _loadSheet('player_punch_sheet.png', cols: 3);
-    kickSheet = await _loadSheet('player_kick_sheet.png', cols: 3);
-    hurtSheet = await _loadSheet('player_hurt_sheet.png', cols: 2);
-    deathSheet = await _loadSheet('player_death_sheet.png', cols: 3);
-    jumpSheet = await _loadSheet('player_jump_sheet.png', cols: 3);
-
-    animation = idleAnim;
+    if (idleAnim != null) {
+      animation = idleAnim;
+    } else if (walkSheet != null) {
+      animation = _animFromSheet(walkSheet!, 0, 1.0);
+    }
   }
 
-  Future<SpriteSheet> _loadSheet(String path, {required int cols}) async {
-    final image = await gameRef.images.load('assets/images/$path');
-    return SpriteSheet(
-      image: image,
-      srcSize: Vector2(image.width / cols, image.height / 4),
-    );
+  Future<SpriteAnimation?> _tryLoadIdle() async {
+    try {
+      final image = await gameRef.images.load('assets/images/player_idle.png');
+      final sprite = Sprite(image);
+      return SpriteAnimation.spriteList([sprite], stepTime: 1.0);
+    } catch (e) {
+      debugPrint('IDLE LOAD ERROR: $e');
+      return null;
+    }
+  }
+
+  Future<SpriteSheet?> _tryLoadSheet(String path, {required int cols}) async {
+    try {
+      final image = await gameRef.images.load('assets/images/$path');
+      return SpriteSheet(
+        image: image,
+        srcSize: Vector2(image.width / cols, image.height / 4),
+      );
+    } catch (e) {
+      debugPrint('SHEET LOAD ERROR ($path): $e');
+      return null;
+    }
   }
 
   SpriteAnimation _animFromSheet(
@@ -115,25 +131,41 @@ class Player extends SpriteAnimationComponent with HasGameRef {
   void _applyState() {
     switch (state) {
       case PlayerState.idle:
-        animation = idleAnim;
+        if (idleAnim != null) {
+          animation = idleAnim;
+        } else if (walkSheet != null) {
+          animation = _animFromSheet(walkSheet!, facingRow, 1.0);
+        }
         break;
       case PlayerState.walk:
-        animation = _animFromSheet(walkSheet, facingRow, 0.12);
+        if (walkSheet != null) {
+          animation = _animFromSheet(walkSheet!, facingRow, 0.12);
+        }
         break;
       case PlayerState.punch:
-        animation = _animFromSheet(punchSheet, facingRow, 0.08, loop: false);
+        if (punchSheet != null) {
+          animation = _animFromSheet(punchSheet!, facingRow, 0.08, loop: false);
+        }
         break;
       case PlayerState.kick:
-        animation = _animFromSheet(kickSheet, facingRow, 0.08, loop: false);
+        if (kickSheet != null) {
+          animation = _animFromSheet(kickSheet!, facingRow, 0.08, loop: false);
+        }
         break;
       case PlayerState.hurt:
-        animation = _animFromSheet(hurtSheet, facingRow, 0.15, loop: false);
+        if (hurtSheet != null) {
+          animation = _animFromSheet(hurtSheet!, facingRow, 0.15, loop: false);
+        }
         break;
       case PlayerState.dead:
-        animation = _animFromSheet(deathSheet, facingRow, 0.2, loop: false);
+        if (deathSheet != null) {
+          animation = _animFromSheet(deathSheet!, facingRow, 0.2, loop: false);
+        }
         break;
       case PlayerState.jump:
-        animation = _animFromSheet(jumpSheet, facingRow, 0.15, loop: true);
+        if (jumpSheet != null) {
+          animation = _animFromSheet(jumpSheet!, facingRow, 0.15, loop: true);
+        }
         break;
     }
   }

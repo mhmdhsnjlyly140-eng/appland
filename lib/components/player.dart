@@ -1,7 +1,6 @@
 import 'package:flame/components.dart';
 import 'package:flame/game.dart';
 import 'package:flame/sprite.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 enum PlayerState { idle, walk, punch, kick, hurt, dead, jump }
@@ -24,6 +23,8 @@ class Player extends SpriteAnimationComponent with HasGameRef {
   SpriteSheet? deathSheet;
   SpriteSheet? jumpSheet;
 
+  final List<String> _errors = [];
+
   double _stateTimer = 0;
   double _damageCooldown = 0;
   double _jumpHeight = 0;
@@ -31,11 +32,6 @@ class Player extends SpriteAnimationComponent with HasGameRef {
   double _jumpVelocity = 0;
 
   Player() : super(size: Vector2(120, 150), anchor: Anchor.center);
-
-  String get _assetPrefix {
-    if (kIsWeb) return 'assets/assets/images/';
-    return 'assets/images/';
-  }
 
   @override
   Future<void> onLoad() async {
@@ -55,25 +51,27 @@ class Player extends SpriteAnimationComponent with HasGameRef {
   }
 
   Future<SpriteAnimation?> _tryLoadIdle() async {
+    const path = 'assets/images/player_idle.png';
     try {
-      final image = await gameRef.images.load('${_assetPrefix}player_idle.png');
+      final image = await gameRef.images.load(path);
       final sprite = Sprite(image);
       return SpriteAnimation.spriteList([sprite], stepTime: 1.0);
     } catch (e) {
-      debugPrint('IDLE LOAD ERROR: $e');
+      _errors.add('IDLE [$path]: $e');
       return null;
     }
   }
 
   Future<SpriteSheet?> _tryLoadSheet(String path, {required int cols}) async {
+    final fullPath = 'assets/images/$path';
     try {
-      final image = await gameRef.images.load('$_assetPrefix$path');
+      final image = await gameRef.images.load(fullPath);
       return SpriteSheet(
         image: image,
         srcSize: Vector2(image.width / cols, image.height / 4),
       );
     } catch (e) {
-      debugPrint('SHEET LOAD ERROR ($path): $e');
+      _errors.add('$path: $e');
       return null;
     }
   }
@@ -215,6 +213,21 @@ class Player extends SpriteAnimationComponent with HasGameRef {
           ? Colors.green
           : (ratio > 0.25 ? Colors.orange : Colors.red);
     canvas.drawRect(Rect.fromLTWH(0, barTop, w * ratio, barHeight), hpPaint);
+
+    if (_errors.isNotEmpty) {
+      final tp = TextPainter(
+        text: TextSpan(
+          text: _errors.join('\n'),
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 10,
+            backgroundColor: Colors.black,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout(maxWidth: 600);
+      tp.paint(canvas, const Offset(0, -60));
+    }
   }
 
   void punch() {

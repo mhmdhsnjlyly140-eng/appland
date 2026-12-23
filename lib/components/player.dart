@@ -1,7 +1,7 @@
+import 'dart:ui' as ui;
 import 'package:flame/components.dart';
 import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
-import 'dart:ui' as ui;
 
 class Player extends PositionComponent with HasGameRef {
   Vector2 moveDirection = Vector2.zero();
@@ -13,11 +13,11 @@ class Player extends PositionComponent with HasGameRef {
   int _row = 0;
   int _frame = 0;
   double _frameTimer = 0;
-  static const double _frameTime = 0.12;
+  static const double _frameTime = 0.20; // سرعت انیمیشن (کمتر = کندتر)
 
   bool _isWalking = false;
 
-  Player() : super(size: Vector2(120, 150), anchor: Anchor.center);
+  Player() : super(size: Vector2(100, 125), anchor: Anchor.center);
 
   @override
   Future<void> onLoad() async {
@@ -96,12 +96,16 @@ class Player extends PositionComponent with HasGameRef {
   ) {
     final frameW = image.width / cols;
     final frameH = image.height / rows;
+
+    // کمی برش از حاشیه‌ها برای کاهش لرزش
+    const padding = 0.02; // ۲٪ از هر طرف
     final src = Rect.fromLTWH(
-      col * frameW,
-      row * frameH,
-      frameW,
-      frameH,
+      col * frameW + frameW * padding,
+      row * frameH + frameH * padding,
+      frameW * (1 - 2 * padding),
+      frameH * (1 - 2 * padding),
     );
+
     final dst = Rect.fromLTWH(0, 0, size.x, size.y);
     canvas.drawImageRect(image, src, dst, Paint());
   }

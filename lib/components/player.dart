@@ -10,10 +10,10 @@ class Player extends PositionComponent with HasGameRef {
   Sprite? _idleSprite;
   SpriteSheet? _walkSheet;
 
-  int _row = 0; // 0=جلو, 1=عقب, 2=چپ, 3=راست
+  int _row = 0;
   int _frame = 0;
   double _frameTimer = 0;
-  const double _frameTime = 0.12;
+  static const double _frameTime = 0.12;
 
   bool _isWalking = false;
 
@@ -47,18 +47,16 @@ class Player extends PositionComponent with HasGameRef {
       _isWalking = true;
       position += moveDirection * speed * dt;
 
-      // تعیین ردیف بر اساس جهت
       if (moveDirection.y > 0.3) {
-        _row = 0; // پایین/جلو
+        _row = 0;
       } else if (moveDirection.y < -0.3) {
-        _row = 1; // بالا/عقب
+        _row = 1;
       } else if (moveDirection.x < 0) {
-        _row = 2; // چپ
+        _row = 2;
       } else if (moveDirection.x > 0) {
-        _row = 3; // راست
+        _row = 3;
       }
 
-      // پیشرفت انیمیشن
       _frameTimer += dt;
       if (_frameTimer >= _frameTime) {
         _frameTimer = 0;
@@ -79,7 +77,6 @@ class Player extends PositionComponent with HasGameRef {
     } else if (_idleSprite != null) {
       _idleSprite!.render(canvas, size: size);
     } else {
-      // fallback: مربع سبز
       canvas.drawRect(size.toRect(), Paint()..color = Colors.green);
     }
   }

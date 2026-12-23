@@ -28,7 +28,7 @@ class MyGame extends FlameGame with HasCollisionDetection {
     final enemy = Enemy(target: player);
     enemy.position = Vector2(
       size.x + 30,
-      (size.y - 100) * (0.5 + 0.5 * (DateTime.now().millisecond / 1000)),
+      size.y * (0.3 + 0.4 * (DateTime.now().millisecond / 1000)),
     );
     add(enemy);
   }

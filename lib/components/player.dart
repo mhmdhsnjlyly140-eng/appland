@@ -15,7 +15,7 @@ class Player extends SpriteAnimationComponent with HasGameRef {
   PlayerState state = PlayerState.idle;
   int facingRow = 0;
 
-  late Sprite idleSprite;
+  late SpriteAnimation idleAnim;
 
   late SpriteSheet walkSheet;
   late SpriteSheet punchSheet;
@@ -34,7 +34,8 @@ class Player extends SpriteAnimationComponent with HasGameRef {
 
   @override
   Future<void> onLoad() async {
-    idleSprite = await gameRef.loadSprite('assets/images/player_idle.png');
+    final idle = await gameRef.loadSprite('assets/images/player_idle.png');
+    idleAnim = SpriteAnimation.spriteList([idle], stepTime: 1.0);
 
     walkSheet = await _loadSheet('player_walk_sheet.png', cols: 4);
     punchSheet = await _loadSheet('player_punch_sheet.png', cols: 3);
@@ -43,7 +44,7 @@ class Player extends SpriteAnimationComponent with HasGameRef {
     deathSheet = await _loadSheet('player_death_sheet.png', cols: 3);
     jumpSheet = await _loadSheet('player_jump_sheet.png', cols: 3);
 
-    sprite = idleSprite;
+    animation = idleAnim;
   }
 
   Future<SpriteSheet> _loadSheet(String path, {required int cols}) async {
@@ -108,8 +109,7 @@ class Player extends SpriteAnimationComponent with HasGameRef {
   void _applyState() {
     switch (state) {
       case PlayerState.idle:
-        sprite = idleSprite;
-        animation = null;
+        animation = idleAnim;
         break;
       case PlayerState.walk:
         animation = _animFromSheet(walkSheet, facingRow, 0.12);
@@ -142,7 +142,6 @@ class Player extends SpriteAnimationComponent with HasGameRef {
 
   @override
   void render(Canvas canvas) {
-    // افست پرش
     final originalY = position.y;
     position.y = originalY - _jumpHeight;
 
@@ -150,7 +149,6 @@ class Player extends SpriteAnimationComponent with HasGameRef {
 
     position.y = originalY;
 
-    // نوار جان
     final w = size.x;
     const barHeight = 6.0;
     const barTop = -20.0;

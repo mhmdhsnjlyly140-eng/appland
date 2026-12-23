@@ -9,13 +9,11 @@ class Hud extends StatelessWidget {
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        // جوی‌استیک سمت چپ
         Positioned(
           left: 40,
           bottom: 40,
           child: _Joystick(game: game),
         ),
-        // دکمه‌ها سمت راست
         Positioned(
           right: 40,
           bottom: 40,
@@ -67,26 +65,23 @@ class _Joystick extends StatefulWidget {
 }
 
 class _JoystickState extends State<_Joystick> {
-  static const double _baseRadius = 60; // شعاع دایره‌ی بزرگ
-  static const double _knobRadius = 24; // شعاع دایره‌ی کوچیک
+  static const double _baseRadius = 60;
+  static const double _knobRadius = 24;
   static const double _maxDistance = _baseRadius - _knobRadius;
 
   Offset _knobOffset = Offset.zero;
   bool _active = false;
 
   void _update(Offset localPosition) {
-    // مرکز دایره‌ی بزرگ
     const center = Offset(_baseRadius, _baseRadius);
     Offset delta = localPosition - center;
 
-    // محدود کردن به داخل دایره‌ی بزرگ
     if (delta.distance > _maxDistance) {
       delta = delta / delta.distance * _maxDistance;
     }
 
     setState(() => _knobOffset = delta);
 
-    // نرمال‌سازی به بازه‌ی -1 تا 1
     final dx = delta.dx / _maxDistance;
     final dy = delta.dy / _maxDistance;
     widget.game.setJoystick(dx, dy);
@@ -117,7 +112,6 @@ class _JoystickState extends State<_Joystick> {
         height: _baseRadius * 2,
         child: Stack(
           children: [
-            // دایره‌ی بزرگ (پایه)
             Container(
               width: _baseRadius * 2,
               height: _baseRadius * 2,
@@ -127,7 +121,6 @@ class _JoystickState extends State<_Joystick> {
                 border: Border.all(color: Colors.white54, width: 2),
               ),
             ),
-            // دایره‌ی کوچیک (دسته)
             Positioned(
               left: _baseRadius + _knobOffset.dx - _knobRadius,
               top: _baseRadius + _knobOffset.dy - _knobRadius,

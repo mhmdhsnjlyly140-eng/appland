@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 
 enum PlayerState { idle, walk, punch, kick, hurt, dead, jump }
 
-class Player extends SpriteComponent with HasGameRef {
+class Player extends SpriteAnimationComponent with HasGameRef {
   Vector2 moveDirection = Vector2.zero();
   double speed = 200;
 
@@ -13,18 +13,17 @@ class Player extends SpriteComponent with HasGameRef {
   int health = 10;
 
   PlayerState state = PlayerState.idle;
-  int facingRow = 0; // 0=جلو, 1=عقب, 2=چپ, 3=راست
+  int facingRow = 0;
 
-  // انیمیشن‌ها
-  late SpriteAnimation walkAnim;
-  late SpriteAnimation punchAnim;
-  late SpriteAnimation kickAnim;
-  late SpriteAnimation hurtAnim;
-  late SpriteAnimation deathAnim;
-  late SpriteAnimation jumpAnim;
   late Sprite idleSprite;
 
-  // تایمرها
+  late SpriteSheet walkSheet;
+  late SpriteSheet punchSheet;
+  late SpriteSheet kickSheet;
+  late SpriteSheet hurtSheet;
+  late SpriteSheet deathSheet;
+  late SpriteSheet jumpSheet;
+
   double _stateTimer = 0;
   double _damageCooldown = 0;
   double _jumpHeight = 0;
@@ -37,24 +36,30 @@ class Player extends SpriteComponent with HasGameRef {
   Future<void> onLoad() async {
     idleSprite = await gameRef.loadSprite('assets/images/player_idle.png');
 
-    walkAnim = await _loadSheet('player_walk_sheet.png', cols: 4);
-    punchAnim = await _loadSheet('player_punch_sheet.png', cols: 3);
-    kickAnim = await _loadSheet('player_kick_sheet.png', cols: 3);
-    hurtAnim = await _loadSheet('player_hurt_sheet.png', cols: 2);
-    deathAnim = await _loadSheet('player_death_sheet.png', cols: 3);
-    jumpAnim = await _loadSheet('player_jump_sheet.png', cols: 3);
+    walkSheet = await _loadSheet('player_walk_sheet.png', cols: 4);
+    punchSheet = await _loadSheet('player_punch_sheet.png', cols: 3);
+    kickSheet = await _loadSheet('player_kick_sheet.png', cols: 3);
+    hurtSheet = await _loadSheet('player_hurt_sheet.png', cols: 2);
+    deathSheet = await _loadSheet('player_death_sheet.png', cols: 3);
+    jumpSheet = await _loadSheet('player_jump_sheet.png', cols: 3);
 
     sprite = idleSprite;
   }
 
-  Future<SpriteAnimation> _loadSheet(String path, {required int cols}) async {
+  Future<SpriteSheet> _loadSheet(String path, {required int cols}) async {
     final image = await gameRef.images.load(path);
-    final sheet = SpriteSheet(image: image, srcSize: Vector2(image.width / cols, image.height / 4));
+    return SpriteSheet(
+      image: image,
+      srcSize: Vector2(image.width / cols, image.height / 4),
+    );
+  }
+
+  SpriteAnimation _animFromSheet(SpriteSheet sheet, int row, double step, {bool loop = true}) {
     final frames = <SpriteAnimationFrame>[];
-    for (int col = 0; col < cols; col++) {
-      frames.add(SpriteAnimationFrame(sheet.getSprite(col, facingRow), 0.12));
+    for (int col = 0; col < sheet.columns; col++) {
+      frames.add(SpriteAnimationFrame(sheet.getSprite(col, row), step));
     }
-    return SpriteAnimation(frames, loop: true);
+    return SpriteAnimation(frames, loop: loop);
   }
 
   @override
@@ -65,8 +70,10 @@ class Player extends SpriteComponent with HasGameRef {
     if (_damageCooldown > 0) _damageCooldown -= dt;
     if (_stateTimer > 0) _stateTimer -= dt;
 
-    // حرکت
-    if (moveDirection != Vector2.zero() && state != PlayerState.punch && state != PlayerState.kick && state != PlayerState.hurt) {
+    if (moveDirection != Vector2.zero() &&
+        state != PlayerState.punch &&
+        state != PlayerState.kick &&
+        state != PlayerState.hurt) {
       position += moveDirection * speed * dt;
       facingRow = _rowFromDirection(moveDirection);
       if (state != PlayerState.jump) {
@@ -76,10 +83,9 @@ class Player extends SpriteComponent with HasGameRef {
       state = PlayerState.idle;
     }
 
-    // پرش
     if (_isJumping) {
       _jumpHeight += _jumpVelocity * dt;
-      _jumpVelocity -= 600 * dt; // جاذبه
+      _jumpVelocity -= 600 * dt;
       if (_jumpHeight <= 0) {
         _jumpHeight = 0;
         _isJumping = false;
@@ -87,7 +93,6 @@ class Player extends SpriteComponent with HasGameRef {
       }
     }
 
-    // برگشت به حالت عادی بعد از ضربه/آسیب
     if (_stateTimer <= 0) {
       if (state == PlayerState.punch ||
           state == PlayerState.kick ||
@@ -97,58 +102,53 @@ class Player extends SpriteComponent with HasGameRef {
       }
     }
 
-    _updateAnimation();
+    _applyState();
   }
 
-  void _updateAnimation() {
-    // افست عمودی پرش
-    final baseY = position.y;
-    position.y = baseY - _jumpHeight;
-
+  void _applyState() {
     switch (state) {
       case PlayerState.idle:
         sprite = idleSprite;
+        animation = null;
         break;
       case PlayerState.walk:
-        animation = _rebuildAnim(walkAnim, 0.12);
+        animation = _animFromSheet(walkSheet, facingRow, 0.12);
         break;
       case PlayerState.punch:
-        animation = _rebuildAnim(punchAnim, 0.08, loop: false);
+        animation = _animFromSheet(punchSheet, facingRow, 0.08, loop: false);
         break;
       case PlayerState.kick:
-        animation = _rebuildAnim(kickAnim, 0.08, loop: false);
+        animation = _animFromSheet(kickSheet, facingRow, 0.08, loop: false);
         break;
       case PlayerState.hurt:
-        animation = _rebuildAnim(hurtAnim, 0.15, loop: false);
+        animation = _animFromSheet(hurtSheet, facingRow, 0.15, loop: false);
         break;
-      case PlayerState.death:
-        animation = _rebuildAnim(deathAnim, 0.2, loop: false);
+      case PlayerState.dead:
+        animation = _animFromSheet(deathSheet, facingRow, 0.2, loop: false);
         break;
       case PlayerState.jump:
-        animation = _rebuildAnim(jumpAnim, 0.15, loop: true);
+        animation = _animFromSheet(jumpSheet, facingRow, 0.15, loop: true);
         break;
     }
-  }
-
-  SpriteAnimation _rebuildAnim(SpriteAnimation anim, double stepTime, {bool loop = true}) {
-    final frames = <SpriteAnimationFrame>[];
-    for (final f in anim.frames) {
-      frames.add(SpriteAnimationFrame(f.sprite, stepTime));
-    }
-    return SpriteAnimation(frames, loop: loop);
   }
 
   int _rowFromDirection(Vector2 dir) {
-    if (dir.y < -0.3) return 1; // بالا (عقب)
-    if (dir.y > 0.3) return 0;  // پایین (جلو)
-    if (dir.x < 0) return 2;    // چپ
-    if (dir.x > 0) return 3;    // راست
+    if (dir.y < -0.3) return 1;
+    if (dir.y > 0.3) return 0;
+    if (dir.x < 0) return 2;
+    if (dir.x > 0) return 3;
     return facingRow;
   }
 
   @override
   void render(Canvas canvas) {
+    // افست پرش
+    final originalY = position.y;
+    position.y = originalY - _jumpHeight;
+
     super.render(canvas);
+
+    position.y = originalY;
 
     // نوار جان
     final w = size.x;
@@ -169,14 +169,18 @@ class Player extends SpriteComponent with HasGameRef {
   }
 
   void punch() {
-    if (state == PlayerState.punch || state == PlayerState.kick || state == PlayerState.dead) return;
+    if (state == PlayerState.punch ||
+        state == PlayerState.kick ||
+        state == PlayerState.dead) return;
     state = PlayerState.punch;
     _stateTimer = 0.3;
     _attack(dmg: 1);
   }
 
   void kick() {
-    if (state == PlayerState.punch || state == PlayerState.kick || state == PlayerState.dead) return;
+    if (state == PlayerState.punch ||
+        state == PlayerState.kick ||
+        state == PlayerState.dead) return;
     state = PlayerState.kick;
     _stateTimer = 0.35;
     _attack(dmg: 2);
@@ -210,10 +214,12 @@ class Player extends SpriteComponent with HasGameRef {
 
     if (health <= 0) {
       state = PlayerState.dead;
+      _applyState();
       return;
     }
 
     state = PlayerState.hurt;
     _stateTimer = 0.3;
+    _applyState();
   }
 }

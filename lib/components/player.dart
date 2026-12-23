@@ -16,12 +16,6 @@ class Player extends SpriteAnimationComponent with HasGameRef {
   int facingRow = 0;
 
   SpriteAnimation? idleAnim;
-  SpriteSheet? walkSheet;
-  SpriteSheet? punchSheet;
-  SpriteSheet? kickSheet;
-  SpriteSheet? hurtSheet;
-  SpriteSheet? deathSheet;
-  SpriteSheet? jumpSheet;
 
   bool _assetsLoaded = false;
 
@@ -38,41 +32,12 @@ class Player extends SpriteAnimationComponent with HasGameRef {
     try {
       final idle = await gameRef.loadSprite('assets/images/player_idle.png');
       idleAnim = SpriteAnimation.spriteList([idle], stepTime: 1.0);
-
-      walkSheet = await _loadSheet('player_walk_sheet.png', cols: 4);
-      punchSheet = await _loadSheet('player_punch_sheet.png', cols: 3);
-      kickSheet = await _loadSheet('player_kick_sheet.png', cols: 3);
-      hurtSheet = await _loadSheet('player_hurt_sheet.png', cols: 2);
-      deathSheet = await _loadSheet('player_death_sheet.png', cols: 3);
-      jumpSheet = await _loadSheet('player_jump_sheet.png', cols: 3);
-
       animation = idleAnim;
       _assetsLoaded = true;
     } catch (e) {
       debugPrint('PLAYER ASSET LOAD ERROR: $e');
       _assetsLoaded = false;
     }
-  }
-
-  Future<SpriteSheet> _loadSheet(String path, {required int cols}) async {
-    final image = await gameRef.images.load('assets/images/$path');
-    return SpriteSheet(
-      image: image,
-      srcSize: Vector2(image.width / cols, image.height / 4),
-    );
-  }
-
-  SpriteAnimation _animFromSheet(
-    SpriteSheet sheet,
-    int row,
-    double step, {
-    bool loop = true,
-  }) {
-    final frames = <SpriteAnimationFrame>[];
-    for (int col = 0; col < sheet.columns; col++) {
-      frames.add(SpriteAnimationFrame(sheet.getSprite(col, row), step));
-    }
-    return SpriteAnimation(frames, loop: loop);
   }
 
   @override
@@ -113,46 +78,6 @@ class Player extends SpriteAnimationComponent with HasGameRef {
           state == PlayerState.jump) {
         state = PlayerState.idle;
       }
-    }
-
-    if (_assetsLoaded) _applyState();
-  }
-
-  void _applyState() {
-    switch (state) {
-      case PlayerState.idle:
-        if (idleAnim != null) animation = idleAnim;
-        break;
-      case PlayerState.walk:
-        if (walkSheet != null) {
-          animation = _animFromSheet(walkSheet!, facingRow, 0.12);
-        }
-        break;
-      case PlayerState.punch:
-        if (punchSheet != null) {
-          animation = _animFromSheet(punchSheet!, facingRow, 0.08, loop: false);
-        }
-        break;
-      case PlayerState.kick:
-        if (kickSheet != null) {
-          animation = _animFromSheet(kickSheet!, facingRow, 0.08, loop: false);
-        }
-        break;
-      case PlayerState.hurt:
-        if (hurtSheet != null) {
-          animation = _animFromSheet(hurtSheet!, facingRow, 0.15, loop: false);
-        }
-        break;
-      case PlayerState.dead:
-        if (deathSheet != null) {
-          animation = _animFromSheet(deathSheet!, facingRow, 0.2, loop: false);
-        }
-        break;
-      case PlayerState.jump:
-        if (jumpSheet != null) {
-          animation = _animFromSheet(jumpSheet!, facingRow, 0.15, loop: true);
-        }
-        break;
     }
   }
 
@@ -238,12 +163,10 @@ class Player extends SpriteAnimationComponent with HasGameRef {
 
     if (health <= 0) {
       state = PlayerState.dead;
-      _applyState();
       return;
     }
 
     state = PlayerState.hurt;
     _stateTimer = 0.3;
-    _applyState();
   }
 }

@@ -30,7 +30,7 @@ class Player extends SpriteAnimationComponent with HasGameRef {
   @override
   Future<void> onLoad() async {
     try {
-      final idle = await gameRef.loadSprite('assets/images/player_idle.png');
+      final idle = await gameRef.loadSprite('assets/assets/images/player_idle.png');
       idleAnim = SpriteAnimation.spriteList([idle], stepTime: 1.0);
       animation = idleAnim;
       _assetsLoaded = true;

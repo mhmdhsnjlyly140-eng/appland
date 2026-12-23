@@ -13,11 +13,11 @@ class Player extends PositionComponent with HasGameRef {
   int _row = 0;
   int _frame = 0;
   double _frameTimer = 0;
-  static const double _frameTime = 0.20; // سرعت انیمیشن (کمتر = کندتر)
+  static const double _frameTime = 0.18;
 
   bool _isWalking = false;
 
-  Player() : super(size: Vector2(100, 125), anchor: Anchor.center);
+  Player() : super(size: Vector2(100, 125), anchor: Anchor.bottomCenter);
 
   @override
   Future<void> onLoad() async {
@@ -97,8 +97,9 @@ class Player extends PositionComponent with HasGameRef {
     final frameW = image.width / cols;
     final frameH = image.height / rows;
 
-    // کمی برش از حاشیه‌ها برای کاهش لرزش
-    const padding = 0.02; // ۲٪ از هر طرف
+    // کمی حاشیه برای جلوگیری از لرزش
+    const padding = 0.02;
+
     final src = Rect.fromLTWH(
       col * frameW + frameW * padding,
       row * frameH + frameH * padding,

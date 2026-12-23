@@ -1,12 +1,11 @@
 import 'package:flame/game.dart';
-import 'package:flame/input.dart';
 import 'package:flutter/material.dart';
 import '../components/player.dart';
+import '../components/enemy.dart';
 
 class MyGame extends FlameGame with HasCollisionDetection {
   late Player player;
-  double _joystickX = 0;
-  double _joystickY = 0;
+  double _spawnTimer = 0;
 
   @override
   Future<void> onLoad() async {
@@ -15,12 +14,32 @@ class MyGame extends FlameGame with HasCollisionDetection {
     add(player);
   }
 
+  @override
+  void update(double dt) {
+    super.update(dt);
+    _spawnTimer += dt;
+    if (_spawnTimer > 2.0) {
+      _spawnTimer = 0;
+      _spawnEnemy();
+    }
+  }
+
+  void _spawnEnemy() {
+    final enemy = Enemy(target: player);
+    enemy.position = Vector2(
+      size.x + 30,
+      (size.y - 100) * (0.5 + 0.5 * (DateTime.now().millisecond / 1000)),
+    );
+    add(enemy);
+  }
+
   void setJoystick(double x, double y) {
-    _joystickX = x;
-    _joystickY = y;
     player.moveDirection = Vector2(x, y);
   }
 
   void punch() => player.punch();
   void kick() => player.kick();
+
+  @override
+  Color backgroundColor() => const Color(0xFF1a1a2e);
 }

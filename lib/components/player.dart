@@ -180,11 +180,22 @@ class Player extends SpriteAnimationComponent with HasGameRef {
 
   @override
   void render(Canvas canvas) {
-    final originalY = position.y;
-    position.y = originalY - _jumpHeight;
+    canvas.save();
+    if (_jumpHeight > 0) {
+      canvas.translate(0, -_jumpHeight);
+    }
     super.render(canvas);
-    position.y = originalY;
+    canvas.restore();
 
+    // اگه انیمیشن لود نشده، مربع سبز بکش تا بازیکن پیدا باشه
+    if (animation == null) {
+      canvas.drawRect(
+        Rect.fromLTWH(0, 0, size.x, size.y),
+        Paint()..color = Colors.green,
+      );
+    }
+
+    // نوار جان
     final w = size.x;
     const barHeight = 6.0;
     const barTop = -20.0;

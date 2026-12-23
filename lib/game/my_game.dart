@@ -39,6 +39,7 @@ class MyGame extends FlameGame with HasCollisionDetection {
 
   void punch() => player.punch();
   void kick() => player.kick();
+  void jump() => player.jump();
 
   @override
   Color backgroundColor() => const Color(0xFF1a1a2e);

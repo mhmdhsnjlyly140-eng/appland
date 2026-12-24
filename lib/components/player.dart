@@ -5,41 +5,84 @@ import 'package:flutter/material.dart';
 
 class Player extends PositionComponent with HasGameRef {
   Vector2 moveDirection = Vector2.zero();
-  double speed = 130; // سرعت حرکت (کمتر = آرام‌تر)
+  double speed = 130;
 
+  // عکس‌ها
   ui.Image? _idleImage;
   ui.Image? _walkImage;
+  ui.Image? _punchImage;
+  ui.Image? _kickImage;
+  ui.Image? _jumpImage;
 
-  int _row = 0;
+  // حالت فعلی
+  String _state = 'idle'; // idle | walk | punch | kick | jump
+  int _row = 0;           // 0=جلو, 1=عقب, 2=چپ, 3=راست
   int _frame = 0;
   double _frameTimer = 0;
-  static const double _frameTime = 0.35; // سرعت انیمیشن (بیشتر = آهسته‌تر)
 
-  bool _isWalking = false;
+  // تایمرها
+  double _stateTimer = 0;
+  double _jumpHeight = 0;
+  double _jumpVelocity = 0;
+  bool _isJumping = false;
+
+  static const double _walkFrameTime = 0.35;
+  static const double _punchFrameTime = 0.07;
+  static const double _kickFrameTime = 0.08;
+  static const double _jumpFrameTime = 0.12;
 
   Player() : super(size: Vector2(100, 125), anchor: Anchor.bottomCenter);
 
   @override
   Future<void> onLoad() async {
-    try {
-      _idleImage = await gameRef.images.load('player_idle.png');
-    } catch (e) {
-      debugPrint('IDLE LOAD ERROR: $e');
-    }
+    _idleImage = await _safeLoad('player_idle.png');
+    _walkImage = await _safeLoad('player_walk_sheet.png');
+    _punchImage = await _safeLoad('player_punch_sheet.png');
+    _kickImage = await _safeLoad('player_kick_sheet.png');
+    _jumpImage = await _safeLoad('player_jump_sheet.png');
+  }
 
+  Future<ui.Image?> _safeLoad(String path) async {
     try {
-      _walkImage = await gameRef.images.load('player_walk_sheet.png');
+      return await gameRef.images.load(path);
     } catch (e) {
-      debugPrint('WALK LOAD ERROR: $e');
+      debugPrint('LOAD ERROR ($path): $e');
+      return null;
     }
+  }
+
+  // متدهای صدا زده شده از HUD
+  void punch() {
+    if (_state == 'dead' || _state == 'punch' || _state == 'kick') return;
+    _state = 'punch';
+    _frame = 0;
+    _frameTimer = 0;
+    _stateTimer = 0.35;
+  }
+
+  void kick() {
+    if (_state == 'dead' || _state == 'punch' || _state == 'kick') return;
+    _state = 'kick';
+    _frame = 0;
+    _frameTimer = 0;
+    _stateTimer = 0.40;
+  }
+
+  void jump() {
+    if (_isJumping || _state == 'dead') return;
+    _isJumping = true;
+    _jumpVelocity = 300;
+    _state = 'jump';
+    _frame = 0;
+    _frameTimer = 0;
   }
 
   @override
   void update(double dt) {
     super.update(dt);
 
-    if (moveDirection != Vector2.zero()) {
-      _isWalking = true;
+    // حرکت
+    if (moveDirection != Vector2.zero() && _state != 'punch' && _state != 'kick') {
       position += moveDirection * speed * dt;
 
       if (moveDirection.y > 0.3) {
@@ -52,27 +95,105 @@ class Player extends PositionComponent with HasGameRef {
         _row = 3;
       }
 
-      _frameTimer += dt;
-      if (_frameTimer >= _frameTime) {
-        _frameTimer = 0;
-        _frame = (_frame + 1) % 4;
+      if (_state != 'jump') {
+        _state = 'walk';
       }
-    } else {
-      _isWalking = false;
-      _frame = 0;
+    } else if (_state == 'walk') {
+      _state = 'idle';
+    }
+
+    // پرش
+    if (_isJumping) {
+      _jumpHeight += _jumpVelocity * dt;
+      _jumpVelocity -= 600 * dt;
+      if (_jumpHeight <= 0) {
+        _jumpHeight = 0;
+        _isJumping = false;
+        _state = 'idle';
+      }
+    }
+
+    // تایمر حالت‌های موقت (مشت، لگد)
+    if (_stateTimer > 0) {
+      _stateTimer -= dt;
+      if (_stateTimer <= 0 && (_state == 'punch' || _state == 'kick')) {
+        _state = 'idle';
+        _frame = 0;
+        _frameTimer = 0;
+      }
+    }
+
+    // پیشرفت انیمیشن بر اساس حالت
+    _frameTimer += dt;
+    final frameTime = _frameTimeForState();
+    if (_frameTimer >= frameTime) {
       _frameTimer = 0;
+      final total = _totalFramesForState();
+      _frame = (_frame + 1) % total;
+    }
+  }
+
+  double _frameTimeForState() {
+    switch (_state) {
+      case 'walk':
+        return _walkFrameTime;
+      case 'punch':
+        return _punchFrameTime;
+      case 'kick':
+        return _kickFrameTime;
+      case 'jump':
+        return _jumpFrameTime;
+      default:
+        return 1.0;
+    }
+  }
+
+  int _totalFramesForState() {
+    switch (_state) {
+      case 'walk':
+        return 4;
+      case 'punch':
+      case 'kick':
+      case 'jump':
+        return 3;
+      default:
+        return 1;
+    }
+  }
+
+  ui.Image? _imageForState() {
+    switch (_state) {
+      case 'walk':
+        return _walkImage;
+      case 'punch':
+        return _punchImage;
+      case 'kick':
+        return _kickImage;
+      case 'jump':
+        return _jumpImage;
+      default:
+        return _idleImage;
     }
   }
 
   @override
   void render(Canvas canvas) {
-    if (_isWalking && _walkImage != null) {
-      _drawFrame(canvas, _walkImage!, _frame, _row, 4, 4);
-    } else if (_idleImage != null) {
-      _drawFullImage(canvas, _idleImage!);
-    } else {
-      canvas.drawRect(size.toRect(), Paint()..color = Colors.green);
+    canvas.save();
+    if (_jumpHeight > 0) {
+      canvas.translate(0, -_jumpHeight);
     }
+
+    final image = _imageForState();
+    if (image == null) {
+      canvas.drawRect(size.toRect(), Paint()..color = Colors.green);
+    } else if (_state == 'idle') {
+      _drawFullImage(canvas, image);
+    } else {
+      final cols = _totalFramesForState();
+      _drawFrame(canvas, image, _frame, _row, cols, 4);
+    }
+
+    canvas.restore();
   }
 
   void _drawFullImage(Canvas canvas, ui.Image image) {

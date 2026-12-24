@@ -24,8 +24,8 @@ class Player extends PositionComponent with HasGameRef {
   bool _isJumping = false;
 
   static const double _walkFrameTime = 0.35;
-  static const double _punchFrameTime = 0.07;
-  static const double _kickFrameTime = 0.08;
+  static const double _punchFrameTime = 0.09;
+  static const double _kickFrameTime = 0.10;
   static const double _jumpFrameTime = 0.12;
 
   Player() : super(size: Vector2(100, 125), anchor: Anchor.bottomCenter);
@@ -54,6 +54,7 @@ class Player extends PositionComponent with HasGameRef {
     _frame = 0;
     _frameTimer = 0;
     _stateTimer = 0.35;
+    debugPrint('PUNCH called');
   }
 
   void kick() {
@@ -62,6 +63,7 @@ class Player extends PositionComponent with HasGameRef {
     _frame = 0;
     _frameTimer = 0;
     _stateTimer = 0.40;
+    debugPrint('KICK called');
   }
 
   void jump() {
@@ -71,13 +73,17 @@ class Player extends PositionComponent with HasGameRef {
     _state = 'jump';
     _frame = 0;
     _frameTimer = 0;
+    debugPrint('JUMP called');
   }
 
   @override
   void update(double dt) {
     super.update(dt);
 
-    if (moveDirection != Vector2.zero() && _state != 'punch' && _state != 'kick') {
+    // حرکت
+    if (moveDirection != Vector2.zero() &&
+        _state != 'punch' &&
+        _state != 'kick') {
       position += moveDirection * speed * dt;
 
       if (moveDirection.y > 0.3) {
@@ -97,6 +103,7 @@ class Player extends PositionComponent with HasGameRef {
       _state = 'idle';
     }
 
+    // پرش
     if (_isJumping) {
       _jumpHeight += _jumpVelocity * dt;
       _jumpVelocity -= 600 * dt;
@@ -107,6 +114,7 @@ class Player extends PositionComponent with HasGameRef {
       }
     }
 
+    // پایان حالت‌های موقت
     if (_stateTimer > 0) {
       _stateTimer -= dt;
       if (_stateTimer <= 0 && (_state == 'punch' || _state == 'kick')) {
@@ -116,6 +124,7 @@ class Player extends PositionComponent with HasGameRef {
       }
     }
 
+    // پیشرفت انیمیشن
     _frameTimer += dt;
     final frameTime = _frameTimeForState();
     if (_frameTimer >= frameTime) {
@@ -156,13 +165,13 @@ class Player extends PositionComponent with HasGameRef {
   ui.Image? _imageForState() {
     switch (_state) {
       case 'walk':
-        return _walkImage;
+        return _walkImage ?? _idleImage;
       case 'punch':
-        return _punchImage;
+        return _punchImage ?? _idleImage;
       case 'kick':
-        return _kickImage;
+        return _kickImage ?? _idleImage;
       case 'jump':
-        return _jumpImage;
+        return _jumpImage ?? _idleImage;
       default:
         return _idleImage;
     }

@@ -12,7 +12,7 @@ class MenuScreen extends StatelessWidget {
         children: [
           // پس‌زمینه کوچه
           Image.asset(
-            'images/menu_bg.png',
+            'assets/images/menu_bg.png',
             fit: BoxFit.cover,
           ),
 

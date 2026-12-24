@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 
 class Player extends PositionComponent with HasGameRef {
   Vector2 moveDirection = Vector2.zero();
-  double speed = 130;
+  double speed = 80; // سرعت طبیعی انسان
 
   ui.Image? _idleImage;
   ui.Image? _walkImage;
@@ -23,7 +23,7 @@ class Player extends PositionComponent with HasGameRef {
   double _jumpVelocity = 0;
   bool _isJumping = false;
 
-  static const double _walkFrameTime = 0.35;
+  static const double _walkFrameTime = 0.40;
   static const double _punchFrameTime = 0.09;
   static const double _kickFrameTime = 0.10;
   static const double _jumpFrameTime = 0.12;
@@ -54,7 +54,7 @@ class Player extends PositionComponent with HasGameRef {
     _frame = 0;
     _frameTimer = 0;
     _stateTimer = 0.35;
-    debugPrint('PUNCH called');
+    _attack(dmg: 1);
   }
 
   void kick() {
@@ -63,7 +63,7 @@ class Player extends PositionComponent with HasGameRef {
     _frame = 0;
     _frameTimer = 0;
     _stateTimer = 0.40;
-    debugPrint('KICK called');
+    _attack(dmg: 2);
   }
 
   void jump() {
@@ -73,7 +73,22 @@ class Player extends PositionComponent with HasGameRef {
     _state = 'jump';
     _frame = 0;
     _frameTimer = 0;
-    debugPrint('JUMP called');
+  }
+
+  void _attack({required int dmg}) {
+    for (final c in gameRef.children) {
+      if (c is PositionComponent && c != this) {
+        if (c.position.distanceTo(position) < 100) {
+          try {
+            (c as dynamic).hit(dmg);
+          } catch (_) {}
+        }
+      }
+    }
+  }
+
+  void takeDamage(int dmg) {
+    debugPrint('PLAYER HIT for $dmg');
   }
 
   @override

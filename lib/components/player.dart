@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 
 class Player extends PositionComponent with HasGameRef {
   Vector2 moveDirection = Vector2.zero();
-  double speed = 200;
+  double speed = 130; // سرعت حرکت (کمتر = آرام‌تر)
 
   ui.Image? _idleImage;
   ui.Image? _walkImage;
@@ -13,7 +13,7 @@ class Player extends PositionComponent with HasGameRef {
   int _row = 0;
   int _frame = 0;
   double _frameTimer = 0;
-  static const double _frameTime = 0.18;
+  static const double _frameTime = 0.35; // سرعت انیمیشن (بیشتر = آهسته‌تر)
 
   bool _isWalking = false;
 
@@ -97,8 +97,7 @@ class Player extends PositionComponent with HasGameRef {
     final frameW = image.width / cols;
     final frameH = image.height / rows;
 
-    // کمی حاشیه برای جلوگیری از لرزش
-    const padding = 0.02;
+    const padding = 0.05;
 
     final src = Rect.fromLTWH(
       col * frameW + frameW * padding,

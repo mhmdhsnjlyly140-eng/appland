@@ -18,18 +18,22 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   Future<void> _runSequence() async {
+    // ۵ ثانیه لوگوی تیم
     await Future.delayed(const Duration(seconds: 5));
     if (!mounted) return;
     setState(() => _stage = 1);
 
+    // محو شدن
     await Future.delayed(const Duration(milliseconds: 800));
     if (!mounted) return;
     setState(() => _stage = 2);
 
+    // ۳ ثانیه لوگوی بازی
     await Future.delayed(const Duration(seconds: 3));
     if (!mounted) return;
     setState(() => _stage = 3);
 
+    // محو شدن
     await Future.delayed(const Duration(milliseconds: 800));
     if (!mounted) return;
 
@@ -45,7 +49,7 @@ class _SplashScreenState extends State<SplashScreen> {
     final width = MediaQuery.of(context).size.width;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF1a1a2e),
+      backgroundColor: Colors.black, // پس‌زمینه مشکی
       body: Stack(
         children: [
           AnimatedOpacity(

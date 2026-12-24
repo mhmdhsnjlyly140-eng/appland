@@ -10,7 +10,7 @@ class MyGame extends FlameGame {
   @override
   Future<void> onLoad() async {
     player = Player();
-    player.position = Vector2(size.x / 2, size.y / 2);
+    player.position = Vector2(200, 300);
     add(player);
   }
 
@@ -18,7 +18,7 @@ class MyGame extends FlameGame {
   void update(double dt) {
     super.update(dt);
     _spawnTimer += dt;
-    if (_spawnTimer > 2.5) {
+    if (_spawnTimer > 2.0) {
       _spawnTimer = 0;
       _spawnEnemy();
     }
@@ -26,8 +26,9 @@ class MyGame extends FlameGame {
 
   void _spawnEnemy() {
     final enemy = Enemy(target: player);
+    // از لبه‌ی راست صفحه، کمی داخل‌تر
     enemy.position = Vector2(
-      size.x + 30,
+      size.x - 40,
       size.y * (0.3 + 0.4 * (DateTime.now().millisecond / 1000)),
     );
     add(enemy);

@@ -7,20 +7,17 @@ class Player extends PositionComponent with HasGameRef {
   Vector2 moveDirection = Vector2.zero();
   double speed = 130;
 
-  // عکس‌ها
   ui.Image? _idleImage;
   ui.Image? _walkImage;
   ui.Image? _punchImage;
   ui.Image? _kickImage;
   ui.Image? _jumpImage;
 
-  // حالت فعلی
   String _state = 'idle'; // idle | walk | punch | kick | jump
   int _row = 0;           // 0=جلو, 1=عقب, 2=چپ, 3=راست
   int _frame = 0;
   double _frameTimer = 0;
 
-  // تایمرها
   double _stateTimer = 0;
   double _jumpHeight = 0;
   double _jumpVelocity = 0;
@@ -51,9 +48,8 @@ class Player extends PositionComponent with HasGameRef {
     }
   }
 
-  // متدهای صدا زده شده از HUD
   void punch() {
-    if (_state == 'dead' || _state == 'punch' || _state == 'kick') return;
+    if (_state == 'punch' || _state == 'kick') return;
     _state = 'punch';
     _frame = 0;
     _frameTimer = 0;
@@ -61,7 +57,7 @@ class Player extends PositionComponent with HasGameRef {
   }
 
   void kick() {
-    if (_state == 'dead' || _state == 'punch' || _state == 'kick') return;
+    if (_state == 'punch' || _state == 'kick') return;
     _state = 'kick';
     _frame = 0;
     _frameTimer = 0;
@@ -69,7 +65,7 @@ class Player extends PositionComponent with HasGameRef {
   }
 
   void jump() {
-    if (_isJumping || _state == 'dead') return;
+    if (_isJumping) return;
     _isJumping = true;
     _jumpVelocity = 300;
     _state = 'jump';
@@ -81,7 +77,6 @@ class Player extends PositionComponent with HasGameRef {
   void update(double dt) {
     super.update(dt);
 
-    // حرکت
     if (moveDirection != Vector2.zero() && _state != 'punch' && _state != 'kick') {
       position += moveDirection * speed * dt;
 
@@ -102,7 +97,6 @@ class Player extends PositionComponent with HasGameRef {
       _state = 'idle';
     }
 
-    // پرش
     if (_isJumping) {
       _jumpHeight += _jumpVelocity * dt;
       _jumpVelocity -= 600 * dt;
@@ -113,7 +107,6 @@ class Player extends PositionComponent with HasGameRef {
       }
     }
 
-    // تایمر حالت‌های موقت (مشت، لگد)
     if (_stateTimer > 0) {
       _stateTimer -= dt;
       if (_stateTimer <= 0 && (_state == 'punch' || _state == 'kick')) {
@@ -123,7 +116,6 @@ class Player extends PositionComponent with HasGameRef {
       }
     }
 
-    // پیشرفت انیمیشن بر اساس حالت
     _frameTimer += dt;
     final frameTime = _frameTimeForState();
     if (_frameTimer >= frameTime) {

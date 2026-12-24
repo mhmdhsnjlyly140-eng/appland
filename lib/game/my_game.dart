@@ -16,9 +16,9 @@ class MyGame extends FlameGame {
     player.moveDirection = Vector2(x, y);
   }
 
-  void punch() {}
-  void kick() {}
-  void jump() {}
+  void punch() => player.punch();
+  void kick() => player.kick();
+  void jump() => player.jump();
 
   @override
   Color backgroundColor() => const Color(0xFF1a1a2e);

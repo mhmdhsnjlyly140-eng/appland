@@ -55,7 +55,7 @@ class _SplashScreenState extends State<SplashScreen> {
               visible: showStudio,
               child: Center(
                 child: Image.asset(
-                  'assets/images/studio_logo.png',
+                  'assets/images/Splash.png',
                   fit: BoxFit.contain,
                   width: width * 0.7,
                 ),

@@ -23,16 +23,16 @@ class _MenuScreenState extends State<MenuScreen> {
             fit: BoxFit.cover,
           ),
 
-          // اسم بازی بالا وسط با فونت درشت کارتونی
+          // اسم بازی بالا وسط
           Positioned(
-            top: 20,
+            top: 16,
             left: 0,
             right: 0,
             child: Center(
               child: Text(
                 'بازگشت به محله',
                 style: TextStyle(
-                  fontSize: 52,
+                  fontSize: 48,
                   fontWeight: FontWeight.w900,
                   color: const Color(0xFFFFD54F),
                   shadows: [
@@ -53,25 +53,25 @@ class _MenuScreenState extends State<MenuScreen> {
             ),
           ),
 
-          // دکمه تنظیمات (بالا چپ - جای تلویزیون قبلی)
+          // دکمه تنظیمات بالا چپ
           Positioned(
-            top: 20,
-            left: 20,
-            child: _CartoonCircleButton(
+            top: 16,
+            left: 16,
+            child: _CircleIconButton(
               icon: Icons.settings,
               color: const Color(0xFFe74c3c),
-              size: 72,
+              size: 70,
               onTap: () => _showSettings(context),
             ),
           ),
 
-          // تلویزیون تبلیغ (بالا راست)
+          // آیکون تبلیغ بالا راست
           Positioned(
-            top: 20,
-            right: 20,
-            child: _CartoonCircleButton(
-              imagePath: 'assets/images/ad_tv.png',
-              size: 80,
+            top: 10,
+            right: 10,
+            child: _ImageCircleButton(
+              imagePath: 'assets/images/icon_ad.png',
+              size: 90,
               onTap: () {},
             ),
           ),
@@ -92,8 +92,8 @@ class _MenuScreenState extends State<MenuScreen> {
                 duration: const Duration(milliseconds: 100),
                 child: Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 50,
-                    vertical: 22,
+                    horizontal: 46,
+                    vertical: 18,
                   ),
                   decoration: BoxDecoration(
                     color: const Color(0xFF2ecc71),
@@ -120,7 +120,7 @@ class _MenuScreenState extends State<MenuScreen> {
                         'شروع بازی',
                         style: TextStyle(
                           color: Colors.white,
-                          fontSize: 30,
+                          fontSize: 28,
                           fontWeight: FontWeight.w900,
                           shadows: [
                             Shadow(
@@ -138,43 +138,53 @@ class _MenuScreenState extends State<MenuScreen> {
             ),
           ),
 
-          // منوی پایین (کارتونی)
+          // منوی پایین کارتونی
           Positioned(
-            bottom: 20,
+            bottom: 12,
             left: 0,
             right: 0,
             child: Center(
               child: Container(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 12,
+                  horizontal: 18,
+                  vertical: 8,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.black.withOpacity(0.55),
-                  borderRadius: BorderRadius.circular(30),
+                  color: Colors.black.withOpacity(0.5),
+                  borderRadius: BorderRadius.circular(32),
                   border: Border.all(color: Colors.white24, width: 2),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    _BottomMenuItem(
-                      icon: Icons.people,
+                    _BottomIconItem(
+                      imagePath: 'assets/images/icon_home.png',
+                      label: 'خانه',
+                      onTap: () {},
+                    ),
+                    const SizedBox(width: 12),
+                    _BottomIconItem(
+                      imagePath: 'assets/images/icon_heroes.png',
                       label: 'قهرمانان',
-                      color: const Color(0xFF6a4cff),
                       onTap: () {},
                     ),
-                    const SizedBox(width: 20),
-                    _BottomMenuItem(
-                      icon: Icons.shopping_cart,
+                    const SizedBox(width: 12),
+                    _BottomIconItem(
+                      imagePath: 'assets/images/icon_shop.png',
                       label: 'فروشگاه',
-                      color: const Color(0xFFff8c42),
                       onTap: () {},
                     ),
-                    const SizedBox(width: 20),
-                    _BottomMenuItem(
-                      icon: Icons.card_giftcard,
+                    const SizedBox(width: 12),
+                    _BottomIconItem(
+                      imagePath: 'assets/images/icon_ad.png',
+                      label: 'تبلیغ',
+                      onTap: () {},
+                    ),
+                    const SizedBox(width: 12),
+                    _BottomIconItem(
+                      imagePath: 'assets/images/icon_daily.png',
                       label: 'جایزه روزانه',
-                      color: const Color(0xFFe91e63),
                       onTap: () {},
                     ),
                   ],
@@ -217,27 +227,25 @@ class _MenuScreenState extends State<MenuScreen> {
   }
 }
 
-// دکمه دایره‌ای کارتونی
-class _CartoonCircleButton extends StatefulWidget {
-  final String? imagePath;
-  final IconData? icon;
+// دکمه دایره‌ای با آیکون (تنظیمات)
+class _CircleIconButton extends StatefulWidget {
+  final IconData icon;
   final Color color;
   final double size;
   final VoidCallback onTap;
 
-  const _CartoonCircleButton({
-    this.imagePath,
-    this.icon,
-    this.color = Colors.white,
+  const _CircleIconButton({
+    required this.icon,
+    required this.color,
     required this.size,
     required this.onTap,
   });
 
   @override
-  State<_CartoonCircleButton> createState() => _CartoonCircleButtonState();
+  State<_CircleIconButton> createState() => _CircleIconButtonState();
 }
 
-class _CartoonCircleButtonState extends State<_CartoonCircleButton> {
+class _CircleIconButtonState extends State<_CircleIconButton> {
   bool _pressed = false;
 
   @override
@@ -267,44 +275,76 @@ class _CartoonCircleButtonState extends State<_CartoonCircleButton> {
               ),
             ],
           ),
-          clipBehavior: Clip.antiAlias,
-          child: widget.imagePath != null
-              ? ClipOval(
-                  child: Image.asset(
-                    widget.imagePath!,
-                    fit: BoxFit.cover,
-                  ),
-                )
-              : Icon(
-                  widget.icon,
-                  color: Colors.white,
-                  size: widget.size * 0.55,
-                ),
+          alignment: Alignment.center,
+          child: Icon(
+            widget.icon,
+            color: Colors.white,
+            size: widget.size * 0.55,
+          ),
         ),
       ),
     );
   }
 }
 
-// آیتم‌های منوی پایین
-class _BottomMenuItem extends StatefulWidget {
-  final IconData icon;
-  final String label;
-  final Color color;
+// دکمه دایره‌ای با عکس (آیکون‌های کارتونی)
+class _ImageCircleButton extends StatefulWidget {
+  final String imagePath;
+  final double size;
   final VoidCallback onTap;
 
-  const _BottomMenuItem({
-    required this.icon,
-    required this.label,
-    required this.color,
+  const _ImageCircleButton({
+    required this.imagePath,
+    required this.size,
     required this.onTap,
   });
 
   @override
-  State<_BottomMenuItem> createState() => _BottomMenuItemState();
+  State<_ImageCircleButton> createState() => _ImageCircleButtonState();
 }
 
-class _BottomMenuItemState extends State<_BottomMenuItem> {
+class _ImageCircleButtonState extends State<_ImageCircleButton> {
+  bool _pressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTapDown: (_) => setState(() => _pressed = true),
+      onTapUp: (_) {
+        setState(() => _pressed = false);
+        widget.onTap();
+      },
+      onTapCancel: () => setState(() => _pressed = false),
+      child: AnimatedScale(
+        scale: _pressed ? 0.9 : 1.0,
+        duration: const Duration(milliseconds: 100),
+        child: Image.asset(
+          widget.imagePath,
+          width: widget.size,
+          height: widget.size,
+        ),
+      ),
+    );
+  }
+}
+
+// آیتم‌های منوی پایین با عکس
+class _BottomIconItem extends StatefulWidget {
+  final String imagePath;
+  final String label;
+  final VoidCallback onTap;
+
+  const _BottomIconItem({
+    required this.imagePath,
+    required this.label,
+    required this.onTap,
+  });
+
+  @override
+  State<_BottomIconItem> createState() => _BottomIconItemState();
+}
+
+class _BottomIconItemState extends State<_BottomIconItem> {
   bool _pressed = false;
 
   @override
@@ -322,28 +362,25 @@ class _BottomMenuItemState extends State<_BottomMenuItem> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                color: widget.color,
-                shape: BoxShape.circle,
-                border: Border.all(color: Colors.white, width: 2),
-              ),
-              alignment: Alignment.center,
-              child: Icon(
-                widget.icon,
-                color: Colors.white,
-                size: 26,
-              ),
+            Image.asset(
+              widget.imagePath,
+              width: 56,
+              height: 56,
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 2),
             Text(
               widget.label,
               style: const TextStyle(
                 color: Colors.white,
-                fontSize: 12,
+                fontSize: 11,
                 fontWeight: FontWeight.bold,
+                shadows: [
+                  Shadow(
+                    color: Colors.black,
+                    offset: Offset(1, 1),
+                    blurRadius: 2,
+                  ),
+                ],
               ),
             ),
           ],

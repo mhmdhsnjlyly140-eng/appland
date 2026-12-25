@@ -9,24 +9,92 @@ class Hud extends StatelessWidget {
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        // جوی‌استیک سمت چپ
+        // جایگاه سکه و بلیت بالا چپ
+        Positioned(
+          top: 16,
+          left: 16,
+          child: Row(
+            children: [
+              _CurrencySlot(
+                slotImage: 'assets/images/coin_slot.png',
+                iconImage: 'assets/images/coin.png',
+                value: game.coins,
+              ),
+              const SizedBox(width: 10),
+              _CurrencySlot(
+                slotImage: 'assets/images/ticket_slot.png',
+                iconImage: 'assets/images/blue_ticket.png',
+                value: game.blueTickets,
+              ),
+            ],
+          ),
+        ),
+
+        // جوی‌استیک چپ
         Positioned(
           left: 40,
           bottom: 40,
           child: _Joystick(game: game),
         ),
-        // دکمه‌ها سمت راست
+
+        // دکمه‌های اصلی مثلثی راست
         Positioned(
-          right: 40,
+          right: 30,
           bottom: 40,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
+          child: SizedBox(
+            width: 220,
+            height: 220,
+            child: Stack(
+              children: [
+                Positioned(
+                  top: 0,
+                  left: 70,
+                  child: _ActionButton(
+                    imagePath: 'assets/images/btn_punch.png',
+                    size: 80,
+                    onTap: game.punch,
+                  ),
+                ),
+                Positioned(
+                  bottom: 0,
+                  left: 0,
+                  child: _ActionButton(
+                    imagePath: 'assets/images/btn_kick.png',
+                    size: 80,
+                    onTap: game.kick,
+                  ),
+                ),
+                Positioned(
+                  bottom: 0,
+                  right: 0,
+                  child: _ActionButton(
+                    imagePath: 'assets/images/btn_jump.png',
+                    size: 80,
+                    onTap: game.jump,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+
+        // دکمه‌های VIP
+        Positioned(
+          top: 100,
+          right: 30,
+          child: Row(
             children: [
-              _RoundButton(label: '👊', onTap: game.punch),
-              const SizedBox(height: 20),
-              _RoundButton(label: '🦵', onTap: game.kick),
-              const SizedBox(height: 20),
-              _RoundButton(label: '🦘', onTap: game.jump),
+              _ActionButton(
+                imagePath: 'assets/images/btn_vip_spin.png',
+                size: 65,
+                onTap: game.vipSpin,
+              ),
+              const SizedBox(width: 10),
+              _ActionButton(
+                imagePath: 'assets/images/btn_vip_smash.png',
+                size: 65,
+                onTap: game.vipSmash,
+              ),
             ],
           ),
         ),
@@ -35,24 +103,105 @@ class Hud extends StatelessWidget {
   }
 }
 
-class _RoundButton extends StatelessWidget {
-  final String label;
+class _ActionButton extends StatefulWidget {
+  final String imagePath;
+  final double size;
   final VoidCallback onTap;
-  const _RoundButton({required this.label, required this.onTap});
+
+  const _ActionButton({
+    required this.imagePath,
+    required this.size,
+    required this.onTap,
+  });
+
+  @override
+  State<_ActionButton> createState() => _ActionButtonState();
+}
+
+class _ActionButtonState extends State<_ActionButton> {
+  bool _pressed = false;
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTapDown: (_) => onTap(),
-      child: Container(
-        width: 70,
-        height: 70,
-        decoration: BoxDecoration(
-          color: Colors.red.withOpacity(0.6),
-          shape: BoxShape.circle,
+      onTapDown: (_) => setState(() => _pressed = true),
+      onTapUp: (_) {
+        setState(() => _pressed = false);
+        widget.onTap();
+      },
+      onTapCancel: () => setState(() => _pressed = false),
+      child: AnimatedScale(
+        scale: _pressed ? 0.88 : 1.0,
+        duration: const Duration(milliseconds: 100),
+        child: Opacity(
+          opacity: 0.85,
+          child: Image.asset(
+            widget.imagePath,
+            width: widget.size,
+            height: widget.size,
+          ),
         ),
-        alignment: Alignment.center,
-        child: Text(label, style: const TextStyle(fontSize: 28)),
+      ),
+    );
+  }
+}
+
+class _CurrencySlot extends StatelessWidget {
+  final String slotImage;
+  final String iconImage;
+  final int value;
+
+  const _CurrencySlot({
+    required this.slotImage,
+    required this.iconImage,
+    required this.value,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 120,
+      height: 40,
+      child: Stack(
+        children: [
+          Image.asset(
+            slotImage,
+            width: 120,
+            height: 40,
+            fit: BoxFit.fill,
+          ),
+          Positioned(
+            left: 4,
+            top: 2,
+            child: Image.asset(
+              iconImage,
+              width: 34,
+              height: 34,
+            ),
+          ),
+          Positioned(
+            right: 10,
+            top: 0,
+            bottom: 0,
+            child: Center(
+              child: Text(
+                '$value',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  shadows: [
+                    Shadow(
+                      color: Colors.black,
+                      offset: Offset(1, 1),
+                      blurRadius: 2,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -30,7 +30,7 @@ class Player extends PositionComponent with HasGameRef {
   static const double _kickFrameTime = 0.10;
   static const double _jumpFrameTime = 0.12;
 
-  Player() : super(size: Vector2(100, 125), anchor: Anchor.bottomCenter);
+  Player() : super(size: Vector2(80, 100), anchor: Anchor.bottomCenter);
 
   @override
   Future<void> onLoad() async {
@@ -80,7 +80,7 @@ class Player extends PositionComponent with HasGameRef {
   void _attack({required int dmg}) {
     for (final c in gameRef.children) {
       if (c is PositionComponent && c != this) {
-        if (c.position.distanceTo(position) < 100) {
+        if (c.position.distanceTo(position) < 90) {
           try {
             (c as dynamic).hit(dmg);
           } catch (_) {}
@@ -119,7 +119,6 @@ class Player extends PositionComponent with HasGameRef {
       _state = 'idle';
     }
 
-    // محدود کردن به ناحیه‌ی خاکی
     if (bounds != null) {
       position.x = position.x.clamp(bounds!.left, bounds!.right);
       position.y = position.y.clamp(bounds!.top, bounds!.bottom);

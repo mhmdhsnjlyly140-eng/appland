@@ -8,6 +8,9 @@ class MyGame extends FlameGame {
   late Player player;
   double _spawnTimer = 0;
   int score = 0;
+  int coins = 0;
+  int blueTickets = 0;
+  bool isPaused = false;
 
   static const double _minXPercent = 0.14;
   static const double _maxXPercent = 0.86;
@@ -23,7 +26,6 @@ class MyGame extends FlameGame {
 
   @override
   Future<void> onLoad() async {
-    // پس‌زمینه‌ی میدان
     try {
       final bgSprite = await loadSprite('arena_bg.png');
       add(SpriteComponent(
@@ -36,16 +38,18 @@ class MyGame extends FlameGame {
     }
 
     player = Player();
-    player.position = Vector2(size.x * 0.5, size.y * 0.6);
+    player.position = Vector2(size.x * 0.5, size.y * 0.55);
     player.bounds = playableBounds;
     add(player);
   }
 
   @override
   void update(double dt) {
+    if (isPaused) return;
     super.update(dt);
+
     _spawnTimer += dt;
-    if (_spawnTimer > 2.0) {
+    if (_spawnTimer > 2.5) {
       _spawnTimer = 0;
       _spawnEnemy();
     }
@@ -55,7 +59,7 @@ class MyGame extends FlameGame {
     final b = playableBounds;
     final enemy = Enemy(target: player);
     enemy.position = Vector2(
-      b.right - 30,
+      b.right - 40,
       b.top + b.height * (0.2 + 0.6 * (DateTime.now().millisecond / 1000)),
     );
     add(enemy);
@@ -63,15 +67,21 @@ class MyGame extends FlameGame {
 
   void addScore(int points) {
     score += points;
+    coins += 5;
   }
 
   void setJoystick(double x, double y) {
+    if (isPaused) return;
     player.moveDirection = Vector2(x, y);
   }
 
   void punch() => player.punch();
   void kick() => player.kick();
   void jump() => player.jump();
+
+  void togglePause() {
+    isPaused = !isPaused;
+  }
 
   @override
   Color backgroundColor() => const Color(0xFF1a1a2e);

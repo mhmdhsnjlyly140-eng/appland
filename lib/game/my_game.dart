@@ -6,11 +6,37 @@ import '../components/enemy.dart';
 class MyGame extends FlameGame {
   late Player player;
   double _spawnTimer = 0;
+  int score = 0;
+
+  static const double _minXPercent = 0.14;
+  static const double _maxXPercent = 0.86;
+  static const double _minYPercent = 0.28;
+  static const double _maxYPercent = 0.82;
+
+  Rect get playableBounds => Rect.fromLTWH(
+        size.x * _minXPercent,
+        size.y * _minYPercent,
+        size.x * (_maxXPercent - _minXPercent),
+        size.y * (_maxYPercent - _minYPercent),
+      );
 
   @override
   Future<void> onLoad() async {
+    // پس‌زمینه‌ی میدان
+    try {
+      final bgSprite = await loadSprite('arena_bg.png');
+      add(SpriteComponent(
+        sprite: bgSprite,
+        size: size,
+        position: Vector2.zero(),
+      ));
+    } catch (e) {
+      debugPrint('BG LOAD ERROR: $e');
+    }
+
     player = Player();
-    player.position = Vector2(200, 300);
+    player.position = Vector2(size.x * 0.5, size.y * 0.6);
+    player.bounds = playableBounds;
     add(player);
   }
 
@@ -25,13 +51,17 @@ class MyGame extends FlameGame {
   }
 
   void _spawnEnemy() {
+    final b = playableBounds;
     final enemy = Enemy(target: player);
-    // از لبه‌ی راست صفحه، کمی داخل‌تر
     enemy.position = Vector2(
-      size.x - 40,
-      size.y * (0.3 + 0.4 * (DateTime.now().millisecond / 1000)),
+      b.right - 30,
+      b.top + b.height * (0.2 + 0.6 * (DateTime.now().millisecond / 1000)),
     );
     add(enemy);
+  }
+
+  void addScore(int points) {
+    score += points;
   }
 
   void setJoystick(double x, double y) {

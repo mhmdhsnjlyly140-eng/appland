@@ -78,6 +78,8 @@ class MyGame extends FlameGame {
   void punch() => player.punch();
   void kick() => player.kick();
   void jump() => player.jump();
+  void vipSpin() => player.vipSpin();
+  void vipSmash() => player.vipSmash();
 
   void togglePause() {
     isPaused = !isPaused;

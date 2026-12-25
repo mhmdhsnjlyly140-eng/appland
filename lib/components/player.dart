@@ -9,7 +9,7 @@ class Player extends PositionComponent with HasGameRef {
 
   Rect? bounds;
 
-  ui.Image? _idleSheet;
+  ui.Image? _idleImage;
   ui.Image? _walkImage;
   ui.Image? _punchImage;
   ui.Image? _kickImage;
@@ -27,7 +27,6 @@ class Player extends PositionComponent with HasGameRef {
   double _jumpVelocity = 0;
   bool _isJumping = false;
 
-  static const double _idleFrameTime = 0.50;
   static const double _walkFrameTime = 0.40;
   static const double _punchFrameTime = 0.09;
   static const double _kickFrameTime = 0.10;
@@ -39,7 +38,7 @@ class Player extends PositionComponent with HasGameRef {
 
   @override
   Future<void> onLoad() async {
-    _idleSheet = await _safeLoad('player_idle_sheet.png');
+    _idleImage = await _safeLoad('player_idle.png');
     _walkImage = await _safeLoad('player_walk_sheet.png');
     _punchImage = await _safeLoad('player_punch_sheet.png');
     _kickImage = await _safeLoad('player_kick_sheet.png');
@@ -197,8 +196,6 @@ class Player extends PositionComponent with HasGameRef {
 
   double _frameTimeForState() {
     switch (_state) {
-      case 'idle':
-        return _idleFrameTime;
       case 'walk':
         return _walkFrameTime;
       case 'punch':
@@ -218,12 +215,12 @@ class Player extends PositionComponent with HasGameRef {
 
   int _totalFramesForState() {
     switch (_state) {
-      case 'idle':
       case 'walk':
         return 4;
       case 'punch':
         return 8;
       case 'kick':
+        return 5;
       case 'jump':
         return 5;
       case 'vip_spin':
@@ -236,22 +233,20 @@ class Player extends PositionComponent with HasGameRef {
 
   ui.Image? _imageForState() {
     switch (_state) {
-      case 'idle':
-        return _idleSheet ?? _walkImage;
       case 'walk':
-        return _walkImage ?? _idleSheet;
+        return _walkImage ?? _idleImage;
       case 'punch':
-        return _punchImage ?? _idleSheet;
+        return _punchImage ?? _idleImage;
       case 'kick':
-        return _kickImage ?? _idleSheet;
+        return _kickImage ?? _idleImage;
       case 'jump':
-        return _jumpImage ?? _idleSheet;
+        return _jumpImage ?? _idleImage;
       case 'vip_spin':
-        return _vipSpinImage ?? _idleSheet;
+        return _vipSpinImage ?? _idleImage;
       case 'vip_smash':
-        return _vipSmashImage ?? _idleSheet;
+        return _vipSmashImage ?? _idleImage;
       default:
-        return _idleSheet;
+        return _idleImage;
     }
   }
 
@@ -265,12 +260,25 @@ class Player extends PositionComponent with HasGameRef {
     final image = _imageForState();
     if (image == null) {
       canvas.drawRect(size.toRect(), Paint()..color = Colors.green);
+    } else if (_state == 'idle') {
+      _drawFullImage(canvas, image);
     } else {
       final cols = _totalFramesForState();
       _drawFrame(canvas, image, _frame, _row, cols, 4);
     }
 
     canvas.restore();
+  }
+
+  void _drawFullImage(Canvas canvas, ui.Image image) {
+    final src = Rect.fromLTWH(
+      0,
+      0,
+      image.width.toDouble(),
+      image.height.toDouble(),
+    );
+    final dst = Rect.fromLTWH(0, 0, size.x, size.y);
+    canvas.drawImageRect(image, src, dst, Paint());
   }
 
   void _drawFrame(

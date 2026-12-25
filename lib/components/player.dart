@@ -5,7 +5,9 @@ import 'package:flutter/material.dart';
 
 class Player extends PositionComponent with HasGameRef {
   Vector2 moveDirection = Vector2.zero();
-  double speed = 80; // سرعت طبیعی انسان
+  double speed = 80;
+
+  Rect? bounds;
 
   ui.Image? _idleImage;
   ui.Image? _walkImage;
@@ -13,8 +15,8 @@ class Player extends PositionComponent with HasGameRef {
   ui.Image? _kickImage;
   ui.Image? _jumpImage;
 
-  String _state = 'idle'; // idle | walk | punch | kick | jump
-  int _row = 0;           // 0=جلو, 1=عقب, 2=چپ, 3=راست
+  String _state = 'idle';
+  int _row = 0;
   int _frame = 0;
   double _frameTimer = 0;
 
@@ -95,7 +97,6 @@ class Player extends PositionComponent with HasGameRef {
   void update(double dt) {
     super.update(dt);
 
-    // حرکت
     if (moveDirection != Vector2.zero() &&
         _state != 'punch' &&
         _state != 'kick') {
@@ -118,7 +119,12 @@ class Player extends PositionComponent with HasGameRef {
       _state = 'idle';
     }
 
-    // پرش
+    // محدود کردن به ناحیه‌ی خاکی
+    if (bounds != null) {
+      position.x = position.x.clamp(bounds!.left, bounds!.right);
+      position.y = position.y.clamp(bounds!.top, bounds!.bottom);
+    }
+
     if (_isJumping) {
       _jumpHeight += _jumpVelocity * dt;
       _jumpVelocity -= 600 * dt;
@@ -129,7 +135,6 @@ class Player extends PositionComponent with HasGameRef {
       }
     }
 
-    // پایان حالت‌های موقت
     if (_stateTimer > 0) {
       _stateTimer -= dt;
       if (_stateTimer <= 0 && (_state == 'punch' || _state == 'kick')) {
@@ -139,7 +144,6 @@ class Player extends PositionComponent with HasGameRef {
       }
     }
 
-    // پیشرفت انیمیشن
     _frameTimer += dt;
     final frameTime = _frameTimeForState();
     if (_frameTimer >= frameTime) {

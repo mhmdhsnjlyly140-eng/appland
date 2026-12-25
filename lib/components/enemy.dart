@@ -5,7 +5,7 @@ import 'player.dart';
 
 class Enemy extends PositionComponent with HasGameRef {
   final Player target;
-  double speed = 60;
+  double speed = 50;
   int maxHealth = 4;
   int health = 4;
   bool isDead = false;
@@ -13,7 +13,7 @@ class Enemy extends PositionComponent with HasGameRef {
   double _hitFlashTimer = 0;
 
   Enemy({required this.target})
-      : super(size: Vector2(60, 90), anchor: Anchor.bottomCenter);
+      : super(size: Vector2(45, 65), anchor: Anchor.bottomCenter);
 
   @override
   void update(double dt) {
@@ -28,7 +28,6 @@ class Enemy extends PositionComponent with HasGameRef {
       position += dir.normalized() * speed * dt;
     }
 
-    // محدود کردن دشمن به ناحیه‌ی خاکی
     final b = Rect.fromLTWH(
       gameRef.size.x * 0.14,
       gameRef.size.y * 0.28,
@@ -38,7 +37,7 @@ class Enemy extends PositionComponent with HasGameRef {
     position.x = position.x.clamp(b.left, b.right);
     position.y = position.y.clamp(b.top, b.bottom);
 
-    if (position.distanceTo(target.position) < 50 && _attackCooldown <= 0) {
+    if (position.distanceTo(target.position) < 45 && _attackCooldown <= 0) {
       target.takeDamage(1);
       _attackCooldown = 1.0;
     }
@@ -47,23 +46,17 @@ class Enemy extends PositionComponent with HasGameRef {
   @override
   void render(Canvas canvas) {
     if (isDead) return;
-
     final bodyPaint = Paint()
       ..color = _hitFlashTimer > 0 ? Colors.white : Colors.red;
     canvas.drawRect(size.toRect(), bodyPaint);
 
-    final w = size.x;
-    const barHeight = 5.0;
-    const barTop = -14.0;
-
     canvas.drawRect(
-      Rect.fromLTWH(0, barTop, w, barHeight),
+      Rect.fromLTWH(0, -10, size.x, 5),
       Paint()..color = Colors.black54,
     );
-
     final ratio = (health / maxHealth).clamp(0.0, 1.0);
     canvas.drawRect(
-      Rect.fromLTWH(0, barTop, w * ratio, barHeight),
+      Rect.fromLTWH(0, -10, size.x * ratio, 5),
       Paint()..color = Colors.yellow,
     );
   }

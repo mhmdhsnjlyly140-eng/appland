@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'menu_screen.dart';
+import 'loading_screen.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -18,27 +18,23 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   Future<void> _runSequence() async {
-    // ۵ ثانیه لوگوی تیم
     await Future.delayed(const Duration(seconds: 5));
     if (!mounted) return;
     setState(() => _stage = 1);
 
-    // محو شدن
     await Future.delayed(const Duration(milliseconds: 800));
     if (!mounted) return;
     setState(() => _stage = 2);
 
-    // ۳ ثانیه لوگوی بازی
     await Future.delayed(const Duration(seconds: 3));
     if (!mounted) return;
     setState(() => _stage = 3);
 
-    // محو شدن
     await Future.delayed(const Duration(milliseconds: 800));
     if (!mounted) return;
 
     Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (_) => const MenuScreen()),
+      MaterialPageRoute(builder: (_) => const LoadingScreen()),
     );
   }
 
@@ -49,7 +45,7 @@ class _SplashScreenState extends State<SplashScreen> {
     final width = MediaQuery.of(context).size.width;
 
     return Scaffold(
-      backgroundColor: Colors.black, // پس‌زمینه مشکی
+      backgroundColor: Colors.black,
       body: Stack(
         children: [
           AnimatedOpacity(
@@ -59,7 +55,7 @@ class _SplashScreenState extends State<SplashScreen> {
               visible: showStudio,
               child: Center(
                 child: Image.asset(
-                  'assets/images/Splash.png',
+                  'assets/images/studio_logo.png',
                   fit: BoxFit.contain,
                   width: width * 0.7,
                 ),

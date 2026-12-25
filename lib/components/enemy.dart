@@ -1,4 +1,3 @@
-import 'dart:ui' as ui;
 import 'package:flame/components.dart';
 import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
@@ -29,6 +28,16 @@ class Enemy extends PositionComponent with HasGameRef {
       position += dir.normalized() * speed * dt;
     }
 
+    // محدود کردن دشمن به ناحیه‌ی خاکی
+    final b = Rect.fromLTWH(
+      gameRef.size.x * 0.14,
+      gameRef.size.y * 0.28,
+      gameRef.size.x * (0.86 - 0.14),
+      gameRef.size.y * (0.82 - 0.28),
+    );
+    position.x = position.x.clamp(b.left, b.right);
+    position.y = position.y.clamp(b.top, b.bottom);
+
     if (position.distanceTo(target.position) < 50 && _attackCooldown <= 0) {
       target.takeDamage(1);
       _attackCooldown = 1.0;
@@ -39,12 +48,10 @@ class Enemy extends PositionComponent with HasGameRef {
   void render(Canvas canvas) {
     if (isDead) return;
 
-    // بدنه‌ی دشمن (قرمز، یا سفید اگه تازه ضربه خورده)
     final bodyPaint = Paint()
       ..color = _hitFlashTimer > 0 ? Colors.white : Colors.red;
     canvas.drawRect(size.toRect(), bodyPaint);
 
-    // نوار جان
     final w = size.x;
     const barHeight = 5.0;
     const barTop = -14.0;
@@ -67,6 +74,9 @@ class Enemy extends PositionComponent with HasGameRef {
     _hitFlashTimer = 0.1;
     if (health <= 0) {
       isDead = true;
+      try {
+        (gameRef as dynamic).addScore(10);
+      } catch (_) {}
       removeFromParent();
     }
   }

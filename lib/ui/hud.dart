@@ -9,11 +9,13 @@ class Hud extends StatelessWidget {
   Widget build(BuildContext context) {
     return Stack(
       children: [
+        // جوی‌استیک سمت چپ
         Positioned(
           left: 40,
           bottom: 40,
           child: _Joystick(game: game),
         ),
+        // دکمه‌ها سمت راست
         Positioned(
           right: 40,
           bottom: 40,
@@ -82,9 +84,10 @@ class _JoystickState extends State<_Joystick> {
 
     setState(() => _knobOffset = delta);
 
-    final dx = delta.dx / _maxDistance;
-    final dy = delta.dy / _maxDistance;
-    widget.game.setJoystick(dx, dy);
+    widget.game.setJoystick(
+      delta.dx / _maxDistance,
+      delta.dy / _maxDistance,
+    );
   }
 
   void _reset() {

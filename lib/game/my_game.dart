@@ -12,10 +12,11 @@ class MyGame extends FlameGame {
   int blueTickets = 0;
   bool isPaused = false;
 
-  static const double _minXPercent = 0.14;
-  static const double _maxXPercent = 0.86;
-  static const double _minYPercent = 0.28;
-  static const double _maxYPercent = 0.82;
+  // محدوده‌ی خاکی — بالا رو کمتر کردیم که روی مسجد نره
+  static const double _minXPercent = 0.18;
+  static const double _maxXPercent = 0.82;
+  static const double _minYPercent = 0.38;
+  static const double _maxYPercent = 0.78;
 
   Rect get playableBounds => Rect.fromLTWH(
         size.x * _minXPercent,
@@ -38,7 +39,7 @@ class MyGame extends FlameGame {
     }
 
     player = Player();
-    player.position = Vector2(size.x * 0.5, size.y * 0.55);
+    player.position = Vector2(size.x * 0.5, size.y * 0.6);
     player.bounds = playableBounds;
     add(player);
   }

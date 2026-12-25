@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'game_screen.dart';
+import 'settings_screen.dart';
 
 class MenuScreen extends StatefulWidget {
   const MenuScreen({super.key});
@@ -17,13 +18,8 @@ class _MenuScreenState extends State<MenuScreen> {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          // پس‌زمینه کوچه
-          Image.asset(
-            'assets/images/menu_bg.png',
-            fit: BoxFit.cover,
-          ),
+          Image.asset('assets/images/menu_bg.png', fit: BoxFit.cover),
 
-          // لوگوی متنی بازی بالا وسط
           Positioned(
             top: 10,
             left: 0,
@@ -37,18 +33,22 @@ class _MenuScreenState extends State<MenuScreen> {
             ),
           ),
 
-          // دکمه تنظیمات بالا چپ
           Positioned(
             top: 16,
             left: 16,
             child: _ImageCircleButton(
               imagePath: 'assets/images/icon_settings.png',
               size: 80,
-              onTap: () => _showSettings(context),
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => const SettingsScreen(),
+                  ),
+                );
+              },
             ),
           ),
 
-          // آیکون تبلیغ بالا راست
           Positioned(
             top: 10,
             right: 10,
@@ -59,7 +59,7 @@ class _MenuScreenState extends State<MenuScreen> {
             ),
           ),
 
-          // دکمه سبز شروع بازی وسط
+          // دکمه شروع بازی با عکس
           Center(
             child: GestureDetector(
               onTapDown: (_) => setState(() => _startPressed = true),
@@ -73,65 +73,23 @@ class _MenuScreenState extends State<MenuScreen> {
               child: AnimatedScale(
                 scale: _startPressed ? 0.92 : 1.0,
                 duration: const Duration(milliseconds: 100),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 46,
-                    vertical: 18,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF2ecc71),
-                    borderRadius: BorderRadius.circular(30),
-                    border: Border.all(color: Colors.white, width: 4),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.green.withOpacity(0.7),
-                        blurRadius: 22,
-                        offset: const Offset(0, 8),
-                      ),
-                    ],
-                  ),
-                  child: const Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.play_arrow_rounded,
-                        color: Colors.white,
-                        size: 40,
-                      ),
-                      SizedBox(width: 8),
-                      Text(
-                        'شروع بازی',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 28,
-                          fontWeight: FontWeight.w900,
-                          shadows: [
-                            Shadow(
-                              color: Colors.black54,
-                              offset: Offset(2, 2),
-                              blurRadius: 4,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
+                child: Image.asset(
+                  'assets/images/btn_start.png',
+                  width: 380,
+                  fit: BoxFit.contain,
                 ),
               ),
             ),
           ),
 
-          // منوی پایین کارتونی
           Positioned(
             bottom: 12,
             left: 0,
             right: 0,
             child: Center(
               child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 18,
-                  vertical: 8,
-                ),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
                 decoration: BoxDecoration(
                   color: Colors.black.withOpacity(0.5),
                   borderRadius: BorderRadius.circular(32),
@@ -173,35 +131,6 @@ class _MenuScreenState extends State<MenuScreen> {
                   ],
                 ),
               ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _showSettings(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        backgroundColor: const Color(0xFF1a1a2e),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
-        title: const Text(
-          'تنظیمات',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-        ),
-        content: const Text(
-          'تنظیمات فعلاً خالی است.',
-          style: TextStyle(color: Colors.white70),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text(
-              'بستن',
-              style: TextStyle(color: Colors.greenAccent, fontSize: 16),
             ),
           ),
         ],

@@ -23,32 +23,16 @@ class _MenuScreenState extends State<MenuScreen> {
             fit: BoxFit.cover,
           ),
 
-          // اسم بازی بالا وسط
+          // لوگوی متنی بازی بالا وسط
           Positioned(
-            top: 16,
+            top: 10,
             left: 0,
             right: 0,
             child: Center(
-              child: Text(
-                'بازگشت به محله',
-                style: TextStyle(
-                  fontSize: 48,
-                  fontWeight: FontWeight.w900,
-                  color: const Color(0xFFFFD54F),
-                  shadows: [
-                    Shadow(
-                      color: Colors.black,
-                      offset: const Offset(4, 4),
-                      blurRadius: 6,
-                    ),
-                    Shadow(
-                      color: const Color(0xFFE65100),
-                      offset: const Offset(2, 2),
-                      blurRadius: 2,
-                    ),
-                  ],
-                  letterSpacing: 2,
-                ),
+              child: Image.asset(
+                'assets/images/title_logo.png',
+                height: 110,
+                fit: BoxFit.contain,
               ),
             ),
           ),
@@ -57,10 +41,9 @@ class _MenuScreenState extends State<MenuScreen> {
           Positioned(
             top: 16,
             left: 16,
-            child: _CircleIconButton(
-              icon: Icons.settings,
-              color: const Color(0xFFe74c3c),
-              size: 70,
+            child: _ImageCircleButton(
+              imagePath: 'assets/images/icon_settings.png',
+              size: 80,
               onTap: () => _showSettings(context),
             ),
           ),
@@ -227,67 +210,6 @@ class _MenuScreenState extends State<MenuScreen> {
   }
 }
 
-// دکمه دایره‌ای با آیکون (تنظیمات)
-class _CircleIconButton extends StatefulWidget {
-  final IconData icon;
-  final Color color;
-  final double size;
-  final VoidCallback onTap;
-
-  const _CircleIconButton({
-    required this.icon,
-    required this.color,
-    required this.size,
-    required this.onTap,
-  });
-
-  @override
-  State<_CircleIconButton> createState() => _CircleIconButtonState();
-}
-
-class _CircleIconButtonState extends State<_CircleIconButton> {
-  bool _pressed = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTapDown: (_) => setState(() => _pressed = true),
-      onTapUp: (_) {
-        setState(() => _pressed = false);
-        widget.onTap();
-      },
-      onTapCancel: () => setState(() => _pressed = false),
-      child: AnimatedScale(
-        scale: _pressed ? 0.9 : 1.0,
-        duration: const Duration(milliseconds: 100),
-        child: Container(
-          width: widget.size,
-          height: widget.size,
-          decoration: BoxDecoration(
-            color: widget.color,
-            shape: BoxShape.circle,
-            border: Border.all(color: Colors.black, width: 4),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.5),
-                blurRadius: 12,
-                offset: const Offset(0, 5),
-              ),
-            ],
-          ),
-          alignment: Alignment.center,
-          child: Icon(
-            widget.icon,
-            color: Colors.white,
-            size: widget.size * 0.55,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// دکمه دایره‌ای با عکس (آیکون‌های کارتونی)
 class _ImageCircleButton extends StatefulWidget {
   final String imagePath;
   final double size;
@@ -328,7 +250,6 @@ class _ImageCircleButtonState extends State<_ImageCircleButton> {
   }
 }
 
-// آیتم‌های منوی پایین با عکس
 class _BottomIconItem extends StatefulWidget {
   final String imagePath;
   final String label;

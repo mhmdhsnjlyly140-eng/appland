@@ -28,12 +28,11 @@ class Enemy extends PositionComponent with HasGameRef {
       position += dir.normalized() * speed * dt;
     }
 
-    // محدوده‌ی خاکی (هماهنگ با my_game.dart)
     final b = Rect.fromLTWH(
       gameRef.size.x * 0.18,
-      gameRef.size.y * 0.38,
+      gameRef.size.y * 0.42,
       gameRef.size.x * (0.82 - 0.18),
-      gameRef.size.y * (0.78 - 0.38),
+      gameRef.size.y * (0.78 - 0.42),
     );
     position.x = position.x.clamp(b.left, b.right);
     position.y = position.y.clamp(b.top, b.bottom);
@@ -48,12 +47,10 @@ class Enemy extends PositionComponent with HasGameRef {
   void render(Canvas canvas) {
     if (isDead) return;
 
-    // بدنه‌ی دشمن (مربع قرمز)
     final bodyPaint = Paint()
       ..color = _hitFlashTimer > 0 ? Colors.white : Colors.red;
     canvas.drawRect(size.toRect(), bodyPaint);
 
-    // نوار جان
     final w = size.x;
     const barHeight = 5.0;
     const barTop = -10.0;

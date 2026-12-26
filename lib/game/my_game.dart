@@ -12,10 +12,9 @@ class MyGame extends FlameGame {
   int blueTickets = 0;
   bool isPaused = false;
 
-  // محدوده‌ی خاکی — بالا رو کمتر کردیم که روی مسجد نره
   static const double _minXPercent = 0.18;
   static const double _maxXPercent = 0.82;
-  static const double _minYPercent = 0.38;
+  static const double _minYPercent = 0.42;
   static const double _maxYPercent = 0.78;
 
   Rect get playableBounds => Rect.fromLTWH(

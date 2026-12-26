@@ -227,11 +227,13 @@ class Player extends PositionComponent with HasGameRef {
   int _totalFramesForState() {
     switch (_state) {
       case 'idle':
-      case 'walk':
         return 4;
+      case 'walk':
+        return 8;
       case 'punch':
         return 8;
       case 'kick':
+        return 5;
       case 'jump':
         return 5;
       case 'vip_spin':

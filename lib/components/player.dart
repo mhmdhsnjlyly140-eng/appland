@@ -58,10 +58,7 @@ class Player extends PositionComponent with HasGameRef {
   }
 
   void punch() {
-    if (_state == 'punch' ||
-        _state == 'kick' ||
-        _state == 'vip_spin' ||
-        _state == 'vip_smash') return;
+    if (_state == 'punch' || _state == 'kick' || _state == 'vip_spin' || _state == 'vip_smash') return;
     _state = 'punch';
     _frame = 0;
     _frameTimer = 0;
@@ -70,10 +67,7 @@ class Player extends PositionComponent with HasGameRef {
   }
 
   void kick() {
-    if (_state == 'punch' ||
-        _state == 'kick' ||
-        _state == 'vip_spin' ||
-        _state == 'vip_smash') return;
+    if (_state == 'punch' || _state == 'kick' || _state == 'vip_spin' || _state == 'vip_smash') return;
     _state = 'kick';
     _frame = 0;
     _frameTimer = 0;
@@ -91,10 +85,7 @@ class Player extends PositionComponent with HasGameRef {
   }
 
   void vipSpin() {
-    if (_state == 'punch' ||
-        _state == 'kick' ||
-        _state == 'vip_spin' ||
-        _state == 'vip_smash') return;
+    if (_state == 'punch' || _state == 'kick' || _state == 'vip_spin' || _state == 'vip_smash') return;
     _state = 'vip_spin';
     _frame = 0;
     _frameTimer = 0;
@@ -103,10 +94,7 @@ class Player extends PositionComponent with HasGameRef {
   }
 
   void vipSmash() {
-    if (_state == 'punch' ||
-        _state == 'kick' ||
-        _state == 'vip_spin' ||
-        _state == 'vip_smash') return;
+    if (_state == 'punch' || _state == 'kick' || _state == 'vip_spin' || _state == 'vip_smash') return;
     _state = 'vip_smash';
     _frame = 0;
     _frameTimer = 0;

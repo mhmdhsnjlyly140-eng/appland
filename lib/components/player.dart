@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 
 class Player extends PositionComponent with HasGameRef {
   Vector2 moveDirection = Vector2.zero();
-  double speed = 80;
+  double speed = 60; // سرعت نرم‌تر
 
   Rect? bounds;
 

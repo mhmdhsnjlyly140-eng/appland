@@ -37,36 +37,63 @@ class Hud extends StatelessWidget {
           child: _Joystick(game: game),
         ),
 
-        // دکمه‌های اصلی مثلثی راست
+        // چیدمان جدید دکمه‌ها (سمت راست)
         Positioned(
           right: 30,
-          bottom: 40,
+          bottom: 30,
           child: SizedBox(
-            width: 220,
-            height: 220,
+            width: 300,
+            height: 260,
             child: Stack(
               children: [
+                // ردیف بالا: VIP ۱ (وسط)
                 Positioned(
                   top: 0,
-                  left: 70,
+                  left: 115,
+                  child: _ActionButton(
+                    imagePath: 'assets/images/btn_vip_spin.png',
+                    size: 70,
+                    onTap: game.vipSpin,
+                  ),
+                ),
+
+                // ردیف وسط: مشت (چپ)
+                Positioned(
+                  top: 95,
+                  left: 0,
                   child: _ActionButton(
                     imagePath: 'assets/images/btn_punch.png',
                     size: 80,
                     onTap: game.punch,
                   ),
                 ),
+
+                // ردیف وسط: لگد (وسط)
                 Positioned(
-                  bottom: 0,
-                  left: 0,
+                  top: 95,
+                  left: 110,
                   child: _ActionButton(
                     imagePath: 'assets/images/btn_kick.png',
                     size: 80,
                     onTap: game.kick,
                   ),
                 ),
+
+                // ردیف وسط: VIP ۲ (راست)
+                Positioned(
+                  top: 95,
+                  right: 0,
+                  child: _ActionButton(
+                    imagePath: 'assets/images/btn_vip_smash.png',
+                    size: 70,
+                    onTap: game.vipSmash,
+                  ),
+                ),
+
+                // ردیف پایین: پرش (وسط)
                 Positioned(
                   bottom: 0,
-                  right: 0,
+                  left: 110,
                   child: _ActionButton(
                     imagePath: 'assets/images/btn_jump.png',
                     size: 80,
@@ -75,27 +102,6 @@ class Hud extends StatelessWidget {
                 ),
               ],
             ),
-          ),
-        ),
-
-        // دکمه‌های VIP
-        Positioned(
-          top: 100,
-          right: 30,
-          child: Row(
-            children: [
-              _ActionButton(
-                imagePath: 'assets/images/btn_vip_spin.png',
-                size: 65,
-                onTap: game.vipSpin,
-              ),
-              const SizedBox(width: 10),
-              _ActionButton(
-                imagePath: 'assets/images/btn_vip_smash.png',
-                size: 65,
-                onTap: game.vipSmash,
-              ),
-            ],
           ),
         ),
       ],
